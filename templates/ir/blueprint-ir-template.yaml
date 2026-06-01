@@ -1,0 +1,66 @@
+ir_version: "1.0"
+artifact_type: blueprint
+feature:
+  id: "[FEATURE_ID]"
+  branch: "[BRANCH_NAME]"
+  title: "[FEATURE_TITLE]"
+  summary: "[FEATURE_SUMMARY]"
+  source_files:
+    - "specs/[BRANCH_NAME]/blueprint.md"
+plan_ref:
+  path: "specs/[BRANCH_NAME]/plan.ir.yaml"
+  feature_id: "[FEATURE_ID]"
+project_structure:
+  root: "."
+  directories:
+    - path: "[DIRECTORY_PATH]"
+      purpose: "[DIRECTORY_PURPOSE]"
+files:
+  - id: "FILE-001"
+    path: "[FILE_PATH]"
+    kind: api
+    module_ref: "MOD-001"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+interfaces:
+  - id: "IFACE-001"
+    name: "[INTERFACE_NAME]"
+    file_ref: "FILE-001"
+    module_ref: "MOD-001"
+    kind: endpoint
+    inputs:
+      - name: "[INPUT_NAME]"
+        type: "[INPUT_TYPE]"
+    output:
+      type: "[OUTPUT_TYPE]"
+    api_refs:
+      - "API-001"
+    status: stub
+dtos:
+  - id: "DTO-001"
+    name: "[DTO_NAME]"
+    fields:
+      - name: "[FIELD_NAME]"
+        type: "[FIELD_TYPE]"
+        required: true
+test_skeletons:
+  - id: "TEST-001"
+    file_ref: "FILE-001"
+    function_name: "[TEST_FUNCTION_NAME]"
+    covers:
+      scenarios:
+        - "SCN-001"
+      apis:
+        - "API-001"
+    expected_initial_state: red
+    command: "[TEST_COMMAND]"
+traceability:
+  api_to_interface:
+    - api_ref: "API-001"
+      interface_refs:
+        - "IFACE-001"
+  scenario_to_test:
+    - scenario_ref: "SCN-001"
+      test_refs:
+        - "TEST-001"

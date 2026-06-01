@@ -1,0 +1,113 @@
+ir_version: "1.0"
+artifact_type: plan
+feature:
+  id: "[FEATURE_ID]"
+  branch: "[BRANCH_NAME]"
+  title: "[FEATURE_TITLE]"
+  summary: "[FEATURE_SUMMARY]"
+  source_files:
+    - "specs/[BRANCH_NAME]/plan.md"
+    - "specs/[BRANCH_NAME]/api.md"
+    - "specs/[BRANCH_NAME]/data-model.md"
+    - "specs/[BRANCH_NAME]/quickstart.md"
+spec_ref:
+  path: "specs/[BRANCH_NAME]/spec.ir.yaml"
+  feature_id: "[FEATURE_ID]"
+tech_stack:
+  language: "[LANGUAGE]"
+  language_version: "[LANGUAGE_VERSION]"
+  backend_framework: "[BACKEND_FRAMEWORK]"
+  database: "[DATABASE]"
+  orm: "[ORM]"
+  migration_tool: "[MIGRATION_TOOL]"
+  test_runner: "[TEST_RUNNER]"
+  package_manager: "[PACKAGE_MANAGER]"
+architecture:
+  style: "[ARCHITECTURE_STYLE]"
+  layers:
+    - name: "[LAYER_NAME]"
+      responsibility: "[LAYER_RESPONSIBILITY]"
+modules:
+  - id: "MOD-001"
+    name: "[MODULE_NAME]"
+    layer: "[LAYER_NAME]"
+    responsibilities:
+      - "[MODULE_RESPONSIBILITY]"
+    covers:
+      entities:
+        - "ENT-001"
+      use_cases:
+        - "UC-001"
+data_models:
+  - id: "DM-001"
+    name: "[DATA_MODEL_NAME]"
+    entity_ref: "ENT-001"
+    table: "[TABLE_NAME]"
+    fields:
+      - name: "id"
+        type: "string"
+        nullable: false
+        primary_key: true
+        unique: true
+    constraints:
+      - id: "CON-001"
+        type: "unique"
+        fields:
+          - "id"
+apis:
+  - id: "API-001"
+    method: "POST"
+    path: "/[RESOURCE]"
+    summary: "[API_SUMMARY]"
+    module_ref: "MOD-001"
+    covers:
+      use_cases:
+        - "UC-001"
+      scenarios:
+        - "SCN-001"
+    request:
+      body_schema: "[REQUEST_SCHEMA]"
+    response:
+      success_schema: "[RESPONSE_SCHEMA]"
+      success_status: 200
+    auth:
+      required: true
+      permissions:
+        - "[PERMISSION]"
+    audit:
+      required: false
+      event_type: null
+    errors:
+      - code: "[ERROR_CODE]"
+        status: 400
+decisions:
+  - id: "ADR-001"
+    title: "[DECISION_TITLE]"
+    decision: "[DECISION]"
+    rationale: "[RATIONALE]"
+    alternatives:
+      - "[ALTERNATIVE]"
+    consequences:
+      - "[CONSEQUENCE]"
+testing_strategy:
+  unit:
+    - "[UNIT_TEST_STRATEGY]"
+  integration:
+    - "[INTEGRATION_TEST_STRATEGY]"
+  command: "[TEST_COMMAND]"
+quickstart:
+  setup_commands:
+    - "[SETUP_COMMAND]"
+  run_commands:
+    - "[RUN_COMMAND]"
+  test_commands:
+    - "[TEST_COMMAND]"
+traceability:
+  requirement_to_module:
+    - requirement_ref: "UC-001"
+      module_refs:
+        - "MOD-001"
+  scenario_to_api:
+    - scenario_ref: "SCN-001"
+      api_refs:
+        - "API-001"

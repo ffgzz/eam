@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Node
+node_modules/
+dist/
+build/
+
+# Environment
+.env
+.env.local
+
+# IDE
+.idea/
+.vscode/
+.DS_Store
+
+# MySpec generated runtime files
+.myspec/kb/index.faiss
+.myspec/kb/chunks.jsonl
+.myspec/kb/bm25_corpus.jsonl
+.myspec/kb/index_meta.json
+.myspec/context/
+.myspec/workflow/
+.myspec/verification/
+.myspec/tdd/
+
+# Keep raw knowledge files if you want to version them
+!.myspec/kb/raw/
+!.myspec/kb/raw/**
+
+# Logs
+*.log

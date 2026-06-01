@@ -1,0 +1,117 @@
+ir_version: "1.0"
+artifact_type: tasks
+feature:
+  id: "[FEATURE_ID]"
+  branch: "[BRANCH_NAME]"
+  title: "[FEATURE_TITLE]"
+  summary: "[FEATURE_SUMMARY]"
+  source_files:
+    - "specs/[BRANCH_NAME]/tasks.md"
+blueprint_ref:
+  path: "specs/[BRANCH_NAME]/blueprint.ir.yaml"
+  feature_id: "[FEATURE_ID]"
+phases:
+  - id: "PHASE-001"
+    name: "User Story 1 TDD"
+    order: 1
+tasks:
+  - id: "T001"
+    phase_ref: "PHASE-001"
+    type: RED
+    status: pending
+    title: "编写失败测试：[SCENARIO_TITLE]"
+    priority: P1
+    parallel: false
+    depends_on: []
+    target_files:
+      - "[TEST_FILE_PATH]"
+    allowed_file_kinds:
+      - test
+      - config
+    covers:
+      scenarios:
+        - "SCN-001"
+      tests:
+        - "TEST-001"
+      interfaces: []
+    verification:
+      command: "[TEST_COMMAND]"
+      expected: fail
+    tdd:
+      requires_red_task: null
+      requires_green_task: null
+      evidence_file: null
+    done_criteria:
+      - "测试可运行且按预期失败"
+  - id: "T002"
+    phase_ref: "PHASE-001"
+    type: GREEN
+    status: pending
+    title: "实现最小代码：[SCENARIO_TITLE]"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T001"
+    target_files:
+      - "[PRODUCTION_FILE_PATH]"
+    allowed_file_kinds:
+      - api
+      - service
+      - model
+    covers:
+      scenarios:
+        - "SCN-001"
+      tests:
+        - "TEST-001"
+      interfaces:
+        - "IFACE-001"
+    verification:
+      command: "[TEST_COMMAND]"
+      expected: pass
+    tdd:
+      requires_red_task: "T001"
+      requires_green_task: null
+      evidence_file: ".myspec/tdd/T002.yaml"
+    done_criteria:
+      - "对应 RED 测试通过"
+      - "实现不超出 Blueprint 契约"
+  - id: "T003"
+    phase_ref: "PHASE-001"
+    type: REFACTOR
+    status: pending
+    title: "重构并保持测试通过：[SCENARIO_TITLE]"
+    priority: P2
+    parallel: false
+    depends_on:
+      - "T002"
+    target_files:
+      - "[PRODUCTION_FILE_PATH]"
+      - "[TEST_FILE_PATH]"
+    allowed_file_kinds:
+      - api
+      - service
+      - model
+      - test
+    covers:
+      scenarios:
+        - "SCN-001"
+      tests:
+        - "TEST-001"
+      interfaces:
+        - "IFACE-001"
+    verification:
+      command: "[TEST_COMMAND]"
+      expected: pass
+    tdd:
+      requires_red_task: null
+      requires_green_task: "T002"
+      evidence_file: ".myspec/tdd/T003.yaml"
+    done_criteria:
+      - "相关测试保持通过"
+      - "没有新增行为"
+dependency_graph:
+  edges:
+    - from: "T001"
+      to: "T002"
+    - from: "T002"
+      to: "T003"

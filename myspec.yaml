@@ -1,0 +1,49 @@
+retrieval:
+  stages:
+    specify:
+      namespaces: [domain, default]
+      topk: 8
+      vec_weight: 1.0
+      bm25_weight: 1.2
+      namespace_boosts:
+        domain: 0.10
+        default: 0.03
+
+    plan:
+      namespaces: [project, default, domain]
+      topk: 10
+      vec_weight: 1.1
+      bm25_weight: 1.0
+      namespace_boosts:
+        project: 0.10
+        domain: 0.05
+        default: 0.02
+
+    blueprint:
+      namespaces: [project, default, domain]
+      topk: 8
+      vec_weight: 1.2
+      bm25_weight: 0.9
+      namespace_boosts:
+        project: 0.12
+        default: 0.04
+        domain: 0.02
+
+    tasks:
+      namespaces: [project, default, domain]
+      topk: 8
+      vec_weight: 1.0
+      bm25_weight: 1.1
+      namespace_boosts:
+        project: 0.10
+        default: 0.04
+        domain: 0.03
+
+    implement:
+      namespaces: [project, default]
+      topk: 6
+      vec_weight: 1.1
+      bm25_weight: 1.0
+      namespace_boosts:
+        project: 0.12
+        default: 0.04

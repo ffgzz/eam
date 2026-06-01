@@ -1,0 +1,106 @@
+ir_version: "1.0"
+artifact_type: spec
+feature:
+  id: "[FEATURE_ID]"
+  branch: "[BRANCH_NAME]"
+  title: "[FEATURE_TITLE]"
+  summary: "[FEATURE_SUMMARY]"
+  source_files:
+    - "specs/[BRANCH_NAME]/spec.md"
+domain:
+  terms:
+    - id: "TERM-001"
+      name: "[DOMAIN_TERM_NAME]"
+      code_term: "[CodeTerm]"
+      type: "entity"
+      definition: "[DOMAIN_TERM_DEFINITION]"
+      aliases:
+        - "[ALIAS]"
+  entities:
+    - id: "ENT-001"
+      name: "[ENTITY_NAME]"
+      code_term: "[EntityCodeTerm]"
+      description: "[ENTITY_DESCRIPTION]"
+      fields:
+        - name: "id"
+          type: "string"
+          required: true
+          description: "[FIELD_DESCRIPTION]"
+      unique_constraints:
+        - ["id"]
+      evidence_refs:
+        - "E1"
+  roles:
+    - id: "ROLE-001"
+      name: "[ROLE_NAME]"
+      description: "[ROLE_DESCRIPTION]"
+      permissions:
+        - "[PERMISSION]"
+  states:
+    - id: "STATE-001"
+      name: "[STATE_NAME]"
+      description: "[STATE_DESCRIPTION]"
+      terminal: false
+  transitions:
+    - id: "TRANS-001"
+      from_state: "STATE-001"
+      to_state: "STATE-001"
+      trigger: "[TRIGGER]"
+      preconditions:
+        - "[PRECONDITION]"
+      postconditions:
+        - "[POSTCONDITION]"
+      forbidden: false
+      evidence_refs:
+        - "E1"
+rules:
+  - id: "RULE-001"
+    type: business
+    severity: must
+    statement: "[BUSINESS_RULE]"
+    applies_to:
+      - "ENT-001"
+    evidence_refs:
+      - "E1"
+use_cases:
+  - id: "UC-001"
+    title: "[USE_CASE_TITLE]"
+    priority: P1
+    actors:
+      - "ROLE-001"
+    goal: "[USER_GOAL]"
+    preconditions:
+      - "[USE_CASE_PRECONDITION]"
+    postconditions:
+      - "[USE_CASE_POSTCONDITION]"
+    scenarios:
+      - id: "SCN-001"
+        title: "[SCENARIO_TITLE]"
+        tags:
+          - "@core"
+          - "@happy-path"
+        given: "[GIVEN]"
+        when: "[WHEN]"
+        then: "[THEN]"
+        acceptance_type: "happy_path"
+        evidence_refs:
+          - "E1"
+non_functional_requirements:
+  - id: "NFR-001"
+    category: "[CATEGORY]"
+    statement: "[NFR_STATEMENT]"
+    metric: "[METRIC]"
+    target: "[TARGET]"
+    priority: P2
+assumptions:
+  - id: "ASM-001"
+    statement: "[ASSUMPTION]"
+    risk: "[RISK]"
+evidence_trace:
+  - id: "E1"
+    heading: "[EVIDENCE_HEADING]"
+    source_path: "[SOURCE_FILE]"
+    chunk_id: "[CHUNK_ID]"
+quality:
+  needs_clarification_count: 0
+  generated_from_knowledge_pack: true

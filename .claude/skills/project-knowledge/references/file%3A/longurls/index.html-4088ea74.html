@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GSAP 视差滚动效果</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Microsoft YaHei", sans-serif;
+      overflow-x: hidden;
+    }
+
+    .section {
+      position: relative;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-position: center 0;
+    }
+
+    /* 半透明遮罩，让文字更易读 */
+    .section::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.35);
+      z-index: 0;
+    }
+
+    /* 使用 picsum 风景图作为背景 */
+    .section:nth-child(1) {
+      /* background-image: url("https://picsum.photos/id/10/1920/1080"); */
+    }
+
+    .section:nth-child(2) {
+      background-image: url("https://picsum.photos/id/15/1920/1080");
+    }
+
+    .section:nth-child(3) {
+      background-image: url("https://picsum.photos/id/29/1920/1080");
+    }
+
+    .section:nth-child(4) {
+      background-image: url("https://picsum.photos/id/37/1920/1080");
+    }
+
+    .section:nth-child(5) {
+      background-image: url("https://picsum.photos/id/47/1920/1080");
+    }
+
+    /* 文字内容 */
+    .content {
+      position: relative;
+      text-align: center;
+      color: #fff;
+      z-index: 1;
+      max-width: 700px;
+      padding: 0 20px;
+    }
+
+    .content h1 {
+      font-size: 3rem;
+      margin-bottom: 16px;
+      letter-spacing: 4px;
+    }
+
+    .content p {
+      font-size: 1.15rem;
+      line-height: 1.8;
+      opacity: 0.85;
+    }
+  </style>
+</head>
+
+<body>
+
+  <section class="section">
+    <div class="content">
+      <h1>山川湖海</h1>
+      <p>向下滚动，感受背景与文字不同速度带来的视差效果。</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="content">
+      <h1>星辰大海</h1>
+      <p>背景图片滚动得比页面慢，产生深度感与层次感。</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="content">
+      <h1>光影交错</h1>
+      <p>GSAP ScrollTrigger 让视差效果变得简单而高效。</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="content">
+      <h1>岁月如歌</h1>
+      <p>每一帧都在诉说着远方的故事。</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="content">
+      <h1>归于宁静</h1>
+      <p>视差滚动，让平面的网页拥有了纵深。</p>
+    </div>
+  </section>
+
+  <!-- GSAP 核心 + ScrollTrigger 插件 -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+
+  <script>
+    // 注册插件
+    gsap.registerPlugin(ScrollTrigger);
+
+    // 遍历每个 section，给背景和文字分别加动画
+    document.querySelectorAll(".section").forEach((section) => {
+
+      // ---- 核心：背景视差 ----
+      // 当 section 进入视口时，背景从 y:0 缓慢移动到 y:-30%
+      // 因为背景高度是 130%，所以有 30% 的移动空间
+      // scrub: true 表示动画进度与滚动进度完全绑定
+      gsap.fromTo(
+        section,
+        { backgroundPositionY: "0vh" },
+        {
+          backgroundPositionY: "80vh",  // 或 "50%" 视差幅度更大
+          ease: "none",
+          scrollTrigger: {
+            trigger: section,
+            start: "top bottom",   // section 顶部碰到视口底部
+            end: "bottom top",     // section 底部离开视口顶部
+            scrub: 2,
+          },
+        }
+      );
+    });
+  </script>
+</body>
+
+</html>
