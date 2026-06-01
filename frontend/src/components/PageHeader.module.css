@@ -1,0 +1,27 @@
+.container {
+  margin-bottom: 24px;
+}
+
+.breadcrumb {
+  margin-bottom: 12px;
+}
+
+.titleRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.title {
+  margin: 0 !important;
+}
+
+.subtitle {
+  margin: 4px 0 0;
+  color: #666;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}

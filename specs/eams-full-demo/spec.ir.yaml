@@ -1,0 +1,1367 @@
+ir_version: "1.0"
+artifact_type: spec
+feature:
+  id: "eams-full-demo"
+  branch: "eams-full-demo"
+  title: "企业级资产管理系统"
+  summary: "统一管理企业硬件资产、软件资产、云资源、办公设备、生产设备的全生命周期管理系统，具备 EAM 和 ITAM 能力"
+  source_files:
+    - "specs/eams-full-demo/spec.md"
+domain:
+  terms:
+    - id: "TERM-001"
+      name: "企业资产管理系统"
+      code_term: "EAMS"
+      type: "entity"
+      definition: "统一管理企业硬件资产、软件资产、云资源、办公设备、生产设备的全生命周期信息系统"
+      aliases:
+        - "资产管理系统"
+        - "EAM"
+    - id: "TERM-002"
+      name: "资产编号"
+      code_term: "assetTag"
+      type: "field"
+      definition: "在组织内唯一标识每项资产的编号，不可复用"
+      aliases:
+        - "资产编码"
+    - id: "TERM-003"
+      name: "序列号"
+      code_term: "serialNumber"
+      type: "field"
+      definition: "硬件资产的全局唯一序列号"
+      aliases:
+        - "SN"
+    - id: "TERM-004"
+      name: "入库"
+      code_term: "stockIn()"
+      type: "action"
+      definition: "将验收通过的资产登记进入资产台账的动作，资产状态变为 InStock"
+      aliases:
+        - "入库操作"
+    - id: "TERM-005"
+      name: "借用"
+      code_term: "borrow()"
+      type: "action"
+      definition: "将资产临时借出，状态变为 Borrowed，必须填写预计归还时间"
+      aliases:
+        - "借出"
+    - id: "TERM-006"
+      name: "归还"
+      code_term: "return()"
+      type: "action"
+      definition: "借用人将资产返还，必须经过验收流程"
+      aliases:
+        - "归还操作"
+    - id: "TERM-007"
+      name: "报废"
+      code_term: "retire()"
+      type: "action"
+      definition: "资产退出使用的审批流程，状态变为 Retired"
+      aliases:
+        - "退役"
+    - id: "TERM-008"
+      name: "处置"
+      code_term: "dispose()"
+      type: "action"
+      definition: "报废资产的实际销毁、回收或转卖，状态变为 Disposed（终态）"
+      aliases:
+        - "资产处置"
+    - id: "TERM-009"
+      name: "职责分离"
+      code_term: "SoD"
+      type: "rule"
+      definition: "Separation of Duties，防止同一角色完成相互冲突的任务"
+      aliases:
+        - "权限分离"
+  entities:
+    - id: "ENT-001"
+      name: "用户"
+      code_term: "User"
+      description: "系统用户实体，包含用户ID、用户名、密码、姓名、部门、岗位、角色"
+      fields:
+        - name: "id"
+          type: "string"
+          required: true
+          description: "用户唯一标识"
+        - name: "username"
+          type: "string"
+          required: true
+          description: "用户名"
+        - name: "password"
+          type: "string"
+          required: true
+          description: "密码（加密存储）"
+        - name: "displayName"
+          type: "string"
+          required: true
+          description: "显示名称"
+        - name: "departmentId"
+          type: "string"
+          required: true
+          description: "部门ID"
+        - name: "roles"
+          type: "array"
+          required: true
+          description: "角色列表"
+      unique_constraints:
+        - ["username"]
+      evidence_refs:
+        - "E5"
+    - id: "ENT-002"
+      name: "部门"
+      code_term: "Department"
+      description: "组织部门实体"
+      fields:
+        - name: "id"
+          type: "string"
+          required: true
+          description: "部门唯一标识"
+        - name: "name"
+          type: "string"
+          required: true
+          description: "部门名称"
+        - name: "parentId"
+          type: "string"
+          required: false
+          description: "父部门ID"
+      evidence_refs:
+        - "E5"
+    - id: "ENT-003"
+      name: "资产"
+      code_term: "Asset"
+      description: "核心资产实体，支持硬件、软件、云资产、通用企业资产"
+      fields:
+        - name: "assetTag"
+          type: "string"
+          required: true
+          description: "资产编号（组织内唯一）"
+        - name: "serialNumber"
+          type: "string"
+          required: false
+          description: "序列号（硬件全局唯一）"
+        - name: "assetType"
+          type: "string"
+          required: true
+          description: "资产类型：硬件/软件/云资产/通用"
+        - name: "brand"
+          type: "string"
+          required: false
+          description: "品牌"
+        - name: "model"
+          type: "string"
+          required: false
+          description: "型号"
+        - name: "purchaseDate"
+          type: "date"
+          required: false
+          description: "采购日期"
+        - name: "purchaseAmount"
+          type: "decimal"
+          required: false
+          description: "采购金额"
+        - name: "status"
+          type: "string"
+          required: true
+          description: "资产状态"
+        - name: "departmentId"
+          type: "string"
+          required: false
+          description: "所属部门ID"
+        - name: "responsibleId"
+          type: "string"
+          required: false
+          description: "责任人用户ID"
+        - name: "location"
+          type: "string"
+          required: false
+          description: "所在地点"
+        - name: "warrantyExpiry"
+          type: "date"
+          required: false
+          description: "保修到期日"
+      unique_constraints:
+        - ["assetTag"]
+      evidence_refs:
+        - "E6"
+    - id: "ENT-004"
+      name: "借用申请"
+      code_term: "BorrowRequest"
+      description: "员工发起的资产借用申请"
+      fields:
+        - name: "id"
+          type: "string"
+          required: true
+          description: "申请唯一标识"
+        - name: "applicantId"
+          type: "string"
+          required: true
+          description: "申请人用户ID"
+        - name: "assetId"
+          type: "string"
+          required: true
+          description: "资产ID"
+        - name: "reason"
+          type: "string"
+          required: true
+          description: "借用原因"
+        - name: "expectedReturnDate"
+          type: "date"
+          required: true
+          description: "预计归还时间"
+        - name: "status"
+          type: "string"
+          required: true
+          description: "申请状态：Pending/DeptApproved/AdminApproved/Approved/Rejected/Closed"
+        - name: "approvalHistory"
+          type: "array"
+          required: false
+          description: "审批历史"
+      evidence_refs:
+        - "E5"
+    - id: "ENT-005"
+      name: "审批记录"
+      code_term: "ApprovalRecord"
+      description: "审批操作的历史记录"
+      fields:
+        - name: "id"
+          type: "string"
+          required: true
+          description: "审批记录唯一标识"
+        - name: "requestId"
+          type: "string"
+          required: true
+          description: "关联申请ID"
+        - name: "approverId"
+          type: "string"
+          required: true
+          description: "审批人用户ID"
+        - name: "result"
+          type: "string"
+          required: true
+          description: "审批结果：Approved/Rejected"
+        - name: "comment"
+          type: "string"
+          required: false
+          description: "审批意见"
+        - name: "timestamp"
+          type: "datetime"
+          required: true
+          description: "审批时间"
+      evidence_refs:
+        - "E5"
+    - id: "ENT-006"
+      name: "维修工单"
+      code_term: "RepairOrder"
+      description: "资产维修工单"
+      fields:
+        - name: "id"
+          type: "string"
+          required: true
+          description: "工单唯一标识"
+        - name: "assetId"
+          type: "string"
+          required: true
+          description: "资产ID"
+        - name: "reporterId"
+          type: "string"
+          required: true
+          description: "报修人ID"
+        - name: "description"
+          type: "string"
+          required: true
+          description: "故障描述"
+        - name: "status"
+          type: "string"
+          required: true
+          description: "工单状态：Open/InProgress/Completed/Cancelled"
+        - name: "result"
+          type: "string"
+          required: false
+          description: "维修结果"
+        - name: "cost"
+          type: "decimal"
+          required: false
+          description: "维修费用"
+      evidence_refs:
+        - "E5"
+    - id: "ENT-007"
+      name: "盘点任务"
+      code_term: "InventoryTask"
+      description: "资产盘点任务"
+      fields:
+        - name: "id"
+          type: "string"
+          required: true
+          description: "任务唯一标识"
+        - name: "scope"
+          type: "string"
+          required: true
+          description: "盘点范围：部门/地点/类型/全部"
+        - name: "inventoryType"
+          type: "string"
+          required: true
+          description: "盘点类型：年度/季度/部门/地点/抽盘/离职"
+        - name: "assigneeId"
+          type: "string"
+          required: true
+          description: "盘点人员ID"
+        - name: "status"
+          type: "string"
+          required: true
+          description: "任务状态：Pending/InProgress/Completed"
+        - name: "results"
+          type: "array"
+          required: false
+          description: "盘点结果列表"
+      evidence_refs:
+        - "E6"
+    - id: "ENT-008"
+      name: "报废申请"
+      code_term: "RetirementRequest"
+      description: "资产报废申请"
+      fields:
+        - name: "id"
+          type: "string"
+          required: true
+          description: "申请唯一标识"
+        - name: "assetId"
+          type: "string"
+          required: true
+          description: "资产ID"
+        - name: "applicantId"
+          type: "string"
+          required: true
+          description: "申请人ID"
+        - name: "reason"
+          type: "string"
+          required: true
+          description: "报废原因"
+        - name: "financeReviewStatus"
+          type: "string"
+          required: true
+          description: "财务复核状态：Pending/Approved/Rejected"
+        - name: "disposalMethod"
+          type: "string"
+          required: false
+          description: "处置方式：销毁/回收/转卖"
+      evidence_refs:
+        - "E5"
+    - id: "ENT-009"
+      name: "审计日志"
+      code_term: "AuditLog"
+      description: "记录所有关键业务操作的审计日志"
+      fields:
+        - name: "id"
+          type: "string"
+          required: true
+          description: "日志唯一标识"
+        - name: "operatorId"
+          type: "string"
+          required: true
+          description: "操作人ID"
+        - name: "operatorName"
+          type: "string"
+          required: true
+          description: "操作人姓名"
+        - name: "timestamp"
+          type: "datetime"
+          required: true
+          description: "操作时间"
+        - name: "objectType"
+          type: "string"
+          required: true
+          description: "对象类型"
+        - name: "objectId"
+          type: "string"
+          required: true
+          description: "对象ID"
+        - name: "action"
+          type: "string"
+          required: true
+          description: "动作"
+        - name: "beforeData"
+          type: "object"
+          required: false
+          description: "变更前数据"
+        - name: "afterData"
+          type: "object"
+          required: false
+          description: "变更后数据"
+        - name: "ip"
+          type: "string"
+          required: false
+          description: "IP地址"
+        - name: "userAgent"
+          type: "string"
+          required: false
+          description: "用户代理"
+      evidence_refs:
+        - "E5"
+    - id: "ENT-010"
+      name: "软件许可证"
+      code_term: "SoftwareLicense"
+      description: "软件许可证实体"
+      fields:
+        - name: "id"
+          type: "string"
+          required: true
+          description: "许可证唯一标识"
+        - name: "softwareName"
+          type: "string"
+          required: true
+          description: "软件名称"
+        - name: "version"
+          type: "string"
+          required: false
+          description: "版本"
+        - name: "licenseCount"
+          type: "integer"
+          required: true
+          description: "授权数量"
+        - name: "assignedCount"
+          type: "integer"
+          required: true
+          description: "已分配数量"
+        - name: "licenseType"
+          type: "string"
+          required: true
+          description: "授权类型：永久/订阅/并发"
+        - name: "expiryDate"
+          type: "date"
+          required: false
+          description: "到期时间"
+      evidence_refs:
+        - "E1"
+    - id: "ENT-011"
+      name: "云资产"
+      code_term: "CloudResource"
+      description: "云资源实体"
+      fields:
+        - name: "id"
+          type: "string"
+          required: true
+          description: "资源唯一标识"
+        - name: "provider"
+          type: "string"
+          required: true
+          description: "云服务商：AWS/Azure/AlibabaCloud"
+        - name: "resourceType"
+          type: "string"
+          required: true
+          description: "资源类型：云主机/云数据库/对象存储"
+        - name: "resourceId"
+          type: "string"
+          required: true
+          description: "云平台资源ID"
+        - name: "projectId"
+          type: "string"
+          required: false
+          description: "所属项目ID"
+        - name: "costCenter"
+          type: "string"
+          required: false
+          description: "成本中心"
+        - name: "status"
+          type: "string"
+          required: true
+          description: "资源状态"
+      evidence_refs:
+        - "E8"
+    - id: "ENT-012"
+      name: "通知"
+      code_term: "Notification"
+      description: "系统通知实体"
+      fields:
+        - name: "id"
+          type: "string"
+          required: true
+          description: "通知唯一标识"
+        - name: "receiverId"
+          type: "string"
+          required: true
+          description: "接收人用户ID"
+        - name: "title"
+          type: "string"
+          required: true
+          description: "通知标题"
+        - name: "content"
+          type: "string"
+          required: true
+          description: "通知内容"
+        - name: "type"
+          type: "string"
+          required: true
+          description: "通知类型"
+        - name: "isRead"
+          type: "boolean"
+          required: true
+          description: "是否已读"
+        - name: "createdAt"
+          type: "datetime"
+          required: true
+          description: "创建时间"
+  roles:
+    - id: "ROLE-001"
+      name: "普通员工"
+      description: "普通员工可查看自己名下资产，提交借用申请、报修申请、归还申请"
+      permissions:
+        - "asset:view:own"
+        - "borrow:create"
+        - "borrow:view:own"
+        - "repair:create:own"
+        - "return:apply:own"
+    - id: "ROLE-002"
+      name: "部门经理"
+      description: "审批本部门员工提交的借用、领用、归还异常、维修等申请"
+      permissions:
+        - "asset:view:own"
+        - "asset:view:department"
+        - "borrow:approve:department"
+        - "borrow:view:department"
+        - "repair:approve:department"
+        - "return:approve:department"
+    - id: "ROLE-003"
+      name: "资产管理员"
+      description: "负责资产入库、分配、借用出库、归还验收、状态变更、维修登记、盘点执行、报废发起"
+      permissions:
+        - "asset:view:all"
+        - "asset:create"
+        - "asset:update"
+        - "asset:stock-in"
+        - "asset:stock-out"
+        - "borrow:approve"
+        - "borrow:view:all"
+        - "return:accept"
+        - "repair:create"
+        - "repair:update"
+        - "inventory:create"
+        - "inventory:execute"
+        - "retire:create"
+    - id: "ROLE-004"
+      name: "采购人员"
+      description: "负责采购申请、采购订单、供应商、合同、到货登记"
+      permissions:
+        - "asset:view:all"
+        - "procurement:create"
+        - "procurement:update"
+        - "supplier:create"
+        - "supplier:update"
+    - id: "ROLE-005"
+      name: "财务人员"
+      description: "负责资产折旧、净值、成本中心、财务对账、报废财务复核"
+      permissions:
+        - "asset:view:all"
+        - "finance:view"
+        - "finance:review:retirement"
+        - "report:financial"
+    - id: "ROLE-006"
+      name: "安全管理员"
+      description: "负责涉密资产、数据擦除、隔离状态、安全审计"
+      permissions:
+        - "asset:view:all"
+        - "security:quarantine"
+        - "security:unquarantine"
+        - "security:data-wipe"
+        - "audit:view"
+    - id: "ROLE-007"
+      name: "审计员"
+      description: "拥有只读权限，可查看资产台账、操作记录、审批记录、报表和审计日志"
+      permissions:
+        - "asset:view:all"
+        - "audit:view"
+        - "report:view"
+    - id: "ROLE-008"
+      name: "系统管理员"
+      description: "负责组织、角色、权限、字典、流程配置和系统参数管理"
+      permissions:
+        - "system:config"
+        - "user:create"
+        - "user:update"
+        - "role:config"
+  states:
+    - id: "STATE-001"
+      name: "计划采购"
+      description: "资产在采购计划中"
+      terminal: false
+    - id: "STATE-002"
+      name: "已下单"
+      description: "已向供应商下单"
+      terminal: false
+    - id: "STATE-003"
+      name: "已到货"
+      description: "设备已到达等待验收"
+      terminal: false
+    - id: "STATE-004"
+      name: "在库可用"
+      description: "验收通过，资产在库，可以借用或领用"
+      terminal: false
+    - id: "STATE-005"
+      name: "已预留"
+      description: "已被预留给特定人员或用途"
+      terminal: false
+    - id: "STATE-006"
+      name: "使用中"
+      description: "已领用给员工或部门长期使用"
+      terminal: false
+    - id: "STATE-007"
+      name: "借用中"
+      description: "临时借出，有预计归还时间"
+      terminal: false
+    - id: "STATE-008"
+      name: "调拨中"
+      description: "正在跨部门或跨地点调拨"
+      terminal: false
+    - id: "STATE-009"
+      name: "维修中"
+      description: "正在维修，禁止借用和分配"
+      terminal: false
+    - id: "STATE-010"
+      name: "隔离中"
+      description: "因质量问题或安全事件隔离"
+      terminal: false
+    - id: "STATE-011"
+      name: "已退役"
+      description: "已审批报废，等待处置"
+      terminal: false
+    - id: "STATE-012"
+      name: "已处置"
+      description: "已完成处置（销毁/回收/转卖）"
+      terminal: true
+    - id: "STATE-013"
+      name: "丢失"
+      description: "资产丢失，进入异常处理"
+      terminal: false
+    - id: "STATE-014"
+      name: "被盗"
+      description: "资产被盗，进入异常处理"
+      terminal: false
+  transitions:
+    - id: "TRANS-001"
+      from_state: "STATE-001"
+      to_state: "STATE-002"
+      trigger: "采购下单"
+      preconditions:
+        - "当前状态为 Planned"
+      postconditions:
+        - "状态变为 Ordered"
+      forbidden: false
+      evidence_refs:
+        - "E6"
+    - id: "TRANS-002"
+      from_state: "STATE-002"
+      to_state: "STATE-003"
+      trigger: "到货登记"
+      preconditions:
+        - "当前状态为 Ordered"
+      postconditions:
+        - "状态变为 Received"
+      forbidden: false
+      evidence_refs:
+        - "E6"
+    - id: "TRANS-003"
+      from_state: "STATE-003"
+      to_state: "STATE-004"
+      trigger: "验收通过"
+      preconditions:
+        - "当前状态为 Received"
+        - "AssetAdmin 执行验收操作"
+      postconditions:
+        - "状态变为 InStock"
+        - "生成审计日志"
+      forbidden: false
+      evidence_refs:
+        - "E6"
+    - id: "TRANS-004"
+      from_state: "STATE-003"
+      to_state: "STATE-001"
+      trigger: "退货"
+      preconditions:
+        - "当前状态为 Received"
+        - "验收不通过"
+      postconditions:
+        - "状态变回 Planned"
+      forbidden: false
+      evidence_refs:
+        - "E6"
+    - id: "TRANS-005"
+      from_state: "STATE-004"
+      to_state: "STATE-007"
+      trigger: "借用出库"
+      preconditions:
+        - "当前状态为 InStock"
+        - "BorrowRequest 双层审批通过"
+      postconditions:
+        - "状态变为 Borrowed"
+        - "生成审计日志"
+      forbidden: false
+      evidence_refs:
+        - "E5"
+    - id: "TRANS-006"
+      from_state: "STATE-004"
+      to_state: "STATE-006"
+      trigger: "领用出库"
+      preconditions:
+        - "当前状态为 InStock"
+        - "领用申请审批通过"
+      postconditions:
+        - "状态变为 InUse"
+        - "生成审计日志"
+      forbidden: false
+      evidence_refs:
+        - "E6"
+    - id: "TRANS-007"
+      from_state: "STATE-007"
+      to_state: "STATE-004"
+      trigger: "正常归还"
+      preconditions:
+        - "当前状态为 Borrowed"
+        - "归还验收结果为正常"
+      postconditions:
+        - "状态变为 InStock"
+        - "关闭 BorrowRequest"
+        - "生成审计日志"
+      forbidden: false
+      evidence_refs:
+        - "E5"
+    - id: "TRANS-008"
+      from_state: "STATE-007"
+      to_state: "STATE-009"
+      trigger: "损坏归还"
+      preconditions:
+        - "当前状态为 Borrowed"
+        - "归还验收结果为损坏"
+      postconditions:
+        - "状态变为 UnderMaintenance"
+        - "创建维修工单"
+        - "生成审计日志"
+      forbidden: false
+      evidence_refs:
+        - "E5"
+    - id: "TRANS-009"
+      from_state: "STATE-007"
+      to_state: "STATE-013"
+      trigger: "确认丢失"
+      preconditions:
+        - "当前状态为 Borrowed"
+        - "归还验收结果为缺失或丢失"
+      postconditions:
+        - "状态变为 Lost"
+        - "通知 SecurityOfficer"
+        - "生成审计日志"
+      forbidden: false
+      evidence_refs:
+        - "E5"
+    - id: "TRANS-010"
+      from_state: "STATE-009"
+      to_state: "STATE-004"
+      trigger: "维修完成"
+      preconditions:
+        - "当前状态为 UnderMaintenance"
+        - "维修验收通过"
+      postconditions:
+        - "状态变为 InStock"
+        - "更新维修工单"
+        - "生成审计日志"
+      forbidden: false
+      evidence_refs:
+        - "E5"
+    - id: "TRANS-011"
+      from_state: "STATE-009"
+      to_state: "STATE-011"
+      trigger: "无法维修"
+      preconditions:
+        - "当前状态为 UnderMaintenance"
+        - "维修失败，无法修复"
+      postconditions:
+        - "状态变为 Retired"
+        - "生成审计日志"
+      forbidden: false
+      evidence_refs:
+        - "E5"
+    - id: "TRANS-012"
+      from_state: "STATE-004"
+      to_state: "STATE-011"
+      trigger: "报废申请"
+      preconditions:
+        - "当前状态为 InStock"
+        - "报废申请审批通过"
+        - "财务复核通过"
+      postconditions:
+        - "状态变为 Retired"
+        - "生成审计日志"
+      forbidden: false
+      evidence_refs:
+        - "E5"
+    - id: "TRANS-013"
+      from_state: "STATE-011"
+      to_state: "STATE-012"
+      trigger: "执行处置"
+      preconditions:
+        - "当前状态为 Retired"
+        - "执行了数据擦除（如需要）"
+        - "完成销毁/回收/转卖"
+      postconditions:
+        - "状态变为 Disposed（终态）"
+        - "保存处置凭证"
+        - "生成审计日志"
+      forbidden: false
+      evidence_refs:
+        - "E5"
+    - id: "TRANS-014"
+      from_state: "STATE-004"
+      to_state: "STATE-008"
+      trigger: "发起调拨"
+      preconditions:
+        - "当前状态为 InStock"
+        - "调拨申请审批通过"
+      postconditions:
+        - "状态变为 InTransit"
+        - "生成审计日志"
+      forbidden: false
+      evidence_refs:
+        - "E5"
+    - id: "TRANS-015"
+      from_state: "STATE-008"
+      to_state: "STATE-004"
+      trigger: "调拨签收"
+      preconditions:
+        - "当前状态为 InTransit"
+        - "到达目标仓库"
+      postconditions:
+        - "状态变为 InStock"
+        - "生成审计日志"
+      forbidden: false
+      evidence_refs:
+        - "E5"
+rules:
+  - id: "RULE-001"
+    type: business
+    severity: must
+    statement: "申请人不能审批自己的申请（SoD）"
+    applies_to:
+      - "ENT-004"
+      - "ENT-008"
+    evidence_refs:
+      - "E5"
+  - id: "RULE-002"
+    type: business
+    severity: must
+    statement: "借用申请必须经过部门经理和资产管理员双层审批"
+    applies_to:
+      - "ENT-004"
+    evidence_refs:
+      - "E5"
+  - id: "RULE-003"
+    type: business
+    severity: must
+    statement: "只有 InStock 状态资产允许被借用或领用"
+    applies_to:
+      - "ENT-003"
+    evidence_refs:
+      - "E6"
+  - id: "RULE-004"
+    type: business
+    severity: must
+    statement: "维修中、隔离中、已退役、已处置、丢失、被盗状态的资产禁止借用"
+    applies_to:
+      - "ENT-003"
+    evidence_refs:
+      - "E6"
+  - id: "RULE-005"
+    type: business
+    severity: must
+    statement: "Disposed 是终态，不允许恢复到任何可用状态"
+    applies_to:
+      - "ENT-003"
+    evidence_refs:
+      - "E5"
+  - id: "RULE-006"
+    type: business
+    severity: must
+    statement: "报废必须经过资产管理员发起和财务复核"
+    applies_to:
+      - "ENT-008"
+    evidence_refs:
+      - "E5"
+  - id: "RULE-007"
+    type: business
+    severity: must
+    statement: "审计员只能查看数据，不能修改任何业务状态"
+    applies_to:
+      - "ROLE-007"
+    evidence_refs:
+      - "E5"
+  - id: "RULE-008"
+    type: business
+    severity: must
+    statement: "所有关键操作必须记录审计日志"
+    applies_to:
+      - "ENT-003"
+      - "ENT-004"
+      - "ENT-006"
+      - "ENT-007"
+      - "ENT-008"
+    evidence_refs:
+      - "E5"
+  - id: "RULE-009"
+    type: business
+    severity: must
+    statement: "资产编号（assetTag）在组织内必须唯一，报废后不可复用"
+    applies_to:
+      - "ENT-003"
+    evidence_refs:
+      - "E6"
+  - id: "RULE-010"
+    type: business
+    severity: must
+    statement: "普通员工不能查看其他部门资产详情"
+    applies_to:
+      - "ROLE-001"
+    evidence_refs:
+      - "E5"
+use_cases:
+  - id: "UC-001"
+    title: "用户登录与权限控制"
+    priority: P1
+    actors:
+      - "ROLE-001"
+      - "ROLE-002"
+      - "ROLE-003"
+      - "ROLE-004"
+      - "ROLE-005"
+      - "ROLE-006"
+      - "ROLE-007"
+      - "ROLE-008"
+    goal: "用户通过用户名密码登录系统并根据角色获得相应权限"
+    preconditions:
+      - "用户存在于系统中"
+    postconditions:
+      - "返回有效 Token"
+      - "用户获得基于角色的菜单和权限"
+    scenarios:
+      - id: "SCN-001"
+        title: "员工成功登录并只能看到自己名下的资产"
+        tags:
+          - "@core"
+          - "@happy-path"
+        given: "系统存在用户张三（Employee），其名下有2台笔记本"
+        when: "张三使用正确用户名密码登录系统"
+        then: "系统返回有效Token；张三只能看到自己名下的2台笔记本；张三无法看到其他部门或其他人的资产"
+        acceptance_type: "happy_path"
+        evidence_refs:
+          - "E5"
+      - id: "SCN-002"
+        title: "无效凭证登录失败"
+        tags:
+          - "@error-handling"
+          - "@security"
+        given: "系统存在用户张三"
+        when: "张三使用错误密码尝试登录"
+        then: "系统返回401 Unauthorized；登录失败提示用户名或密码错误"
+        acceptance_type: "error_handling"
+        evidence_refs:
+          - "E5"
+      - id: "SCN-003"
+        title: "审计员只有只读权限"
+        tags:
+          - "@core"
+          - "@security"
+        given: "系统存在审计员李四（Auditor）"
+        when: "李四尝试创建资产"
+        then: "系统返回403 Forbidden；审计日志记录此次越权尝试"
+        acceptance_type: "error_handling"
+        evidence_refs:
+          - "E5"
+  - id: "UC-002"
+    title: "资产台账管理"
+    priority: P1
+    actors:
+      - "ROLE-003"
+    goal: "对资产台账进行新增、编辑、查询、批量导入和导出操作"
+    preconditions:
+      - "AssetAdmin 已登录系统"
+    postconditions:
+      - "资产信息正确保存到台账"
+      - "生成审计日志"
+    scenarios:
+      - id: "SCN-004"
+        title: "新增资产并生成唯一编号"
+        tags:
+          - "@core"
+          - "@happy-path"
+        given: "AssetAdmin 登录系统"
+        when: "AssetAdmin新增一台笔记本，填写品牌、型号、序列号、采购信息"
+        then: "系统生成唯一的assetTag；资产状态为Planned（初始状态）；审计日志记录资产创建"
+        acceptance_type: "happy_path"
+        evidence_refs:
+          - "E6"
+      - id: "SCN-005"
+        title: "多条件查询资产"
+        tags:
+          - "@core"
+        given: "系统存在多条资产记录（不同类型、部门、状态）"
+        when: "用户按类型=笔记本，状态=InStock，部门=研发部组合查询"
+        then: "返回符合所有条件的资产列表；支持分页，每页20条"
+        acceptance_type: "happy_path"
+        evidence_refs:
+          - "E6"
+  - id: "UC-003"
+    title: "采购与入库流程"
+    priority: P1
+    actors:
+      - "ROLE-003"
+      - "ROLE-004"
+    goal: "执行采购到货登记、验收、生成资产编号并将资产入库"
+    preconditions:
+      - "采购订单已创建"
+    postconditions:
+      - "资产状态变为 InStock"
+      - "生成审计日志"
+    scenarios:
+      - id: "SCN-007"
+        title: "验收通过后资产入库"
+        tags:
+          - "@core"
+          - "@happy-path"
+        given: "采购订单PO-001对应的设备已到货；AssetAdmin执行到货登记"
+        when: "AssetAdmin对设备进行验收，填写验收结果为通过"
+        then: "系统生成唯一assetTag；资产状态变为InStock；审计日志记录入库操作"
+        acceptance_type: "happy_path"
+        evidence_refs:
+          - "E6"
+  - id: "UC-004"
+    title: "借用申请与审批"
+    priority: P1
+    actors:
+      - "ROLE-001"
+      - "ROLE-002"
+      - "ROLE-003"
+    goal: "员工提交资产借用申请，经过双层审批后出库"
+    preconditions:
+      - "存在 InStock 状态资产"
+    postconditions:
+      - "资产状态变为 Borrowed"
+      - "BorrowRequest 状态变为 Approved"
+    scenarios:
+      - id: "SCN-009"
+        title: "员工提交借用申请"
+        tags:
+          - "@core"
+          - "@happy-path"
+        given: "员工张三登录系统；存在状态为InStock的笔记本资产"
+        when: "张三提交借用申请，选择资产，填写借用原因和预计归还时间（3天后）"
+        then: "系统创建BorrowRequest，状态为Pending；申请进入待审批列表"
+        acceptance_type: "happy_path"
+        evidence_refs:
+          - "E5"
+      - id: "SCN-010"
+        title: "部门经理审批通过"
+        tags:
+          - "@core"
+          - "@happy-path"
+        given: "存在待审批借用申请BR-001（由本部门员工张三提交）；部门经理王五登录系统"
+        when: "王五审批通过BR-001"
+        then: "BorrowRequest状态变为DeptManagerApproved；申请进入AssetAdmin审批环节"
+        acceptance_type: "happy_path"
+        evidence_refs:
+          - "E5"
+      - id: "SCN-011"
+        title: "资产管理员审批通过并出库"
+        tags:
+          - "@core"
+          - "@happy-path"
+        given: "借用申请BR-001部门经理已审批通过；AssetAdmin登录系统"
+        when: "AssetAdmin审批通过BR-001"
+        then: "资产状态从InStock变为Borrowed；BorrowRequest状态变为Approved；审计日志记录出库操作"
+        acceptance_type: "happy_path"
+        evidence_refs:
+          - "E5"
+      - id: "SCN-012"
+        title: "申请人不能审批自己的申请（SoD）"
+        tags:
+          - "@core"
+          - "@security"
+          - "@error-handling"
+        given: "员工张三提交了借用申请BR-001"
+        when: "张三尝试审批自己的申请"
+        then: "系统返回403 Forbidden；审计日志记录此次SoD违规尝试"
+        acceptance_type: "error_handling"
+        evidence_refs:
+          - "E5"
+  - id: "UC-005"
+    title: "归还验收"
+    priority: P1
+    actors:
+      - "ROLE-003"
+    goal: "对归还资产进行验收，确定验收结果并正确处理状态变更"
+    preconditions:
+      - "存在 Borrowed 状态的资产"
+    postconditions:
+      - "根据验收结果正确处理状态变更"
+      - "关闭 BorrowRequest"
+    scenarios:
+      - id: "SCN-014"
+        title: "正常归还验收"
+        tags:
+          - "@core"
+          - "@happy-path"
+        given: "借用申请BR-001状态为Approved，借用人张三申请归还；AssetAdmin登录系统"
+        when: "AssetAdmin进行归还验收，选择验收结果为正常"
+        then: "资产状态从Borrowed变为InStock；BorrowRequest状态变为Closed；审计日志记录归还验收"
+        acceptance_type: "happy_path"
+        evidence_refs:
+          - "E5"
+      - id: "SCN-015"
+        title: "损坏归还进入维修"
+        tags:
+          - "@core"
+          - "@error-handling"
+        given: "借用申请BR-001借用人张三申请归还"
+        when: "AssetAdmin进行归还验收，选择验收结果为损坏；填写损坏说明"
+        then: "资产状态从Borrowed变为UnderMaintenance；系统创建维修工单；审计日志记录损坏归还"
+        acceptance_type: "error_handling"
+        evidence_refs:
+          - "E5"
+      - id: "SCN-016"
+        title: "缺失归还进入丢失流程"
+        tags:
+          - "@core"
+          - "@error-handling"
+        given: "借用人张三无法归还资产"
+        when: "AssetAdmin进行归还验收，选择验收结果为缺失"
+        then: "资产状态变为Lost；系统通知SecurityOfficer和部门经理；审计日志记录缺失处理"
+        acceptance_type: "error_handling"
+        evidence_refs:
+          - "E5"
+  - id: "UC-006"
+    title: "维修管理"
+    priority: P2
+    actors:
+      - "ROLE-003"
+    goal: "登记资产维修、处理维修工单、记录维修结果"
+    preconditions:
+      - "资产存在故障需要维修"
+    postconditions:
+      - "维修工单正确记录维修过程"
+      - "资产状态根据维修结果变更"
+    scenarios:
+      - id: "SCN-017"
+        title: "资产送修"
+        tags:
+          - "@core"
+          - "@happy-path"
+        given: "资产ASSET-001状态为InUse，借用人发现故障"
+        when: "员工或AssetAdmin发起维修申请"
+        then: "系统创建维修工单；资产状态变为UnderMaintenance；审计日志记录维修开始"
+        acceptance_type: "happy_path"
+        evidence_refs:
+          - "E5"
+      - id: "SCN-018"
+        title: "维修完成资产恢复"
+        tags:
+          - "@core"
+        given: "维修工单RO-001对应资产处于UnderMaintenance状态"
+        when: "维修人员完成维修并验收通过"
+        then: "资产状态变为InStock；维修工单状态变为Closed；审计日志记录维修完成"
+        acceptance_type: "happy_path"
+        evidence_refs:
+          - "E5"
+  - id: "UC-007"
+    title: "盘点任务"
+    priority: P2
+    actors:
+      - "ROLE-003"
+    goal: "创建盘点任务，按范围盘点并处理异常差异"
+    preconditions:
+      - "存在需要盘点的资产"
+    postconditions:
+      - "盘点结果正确记录"
+      - "异常资产进入处理流程"
+    scenarios:
+      - id: "SCN-019"
+        title: "创建并执行盘点任务"
+        tags:
+          - "@core"
+          - "@happy-path"
+        given: "AssetAdmin登录系统"
+        when: "AssetAdmin创建盘点任务，选择盘点范围为研发部笔记本"
+        then: "系统生成盘点任务INV-001；盘点人员对资产逐一确认；系统生成盘点结果"
+        acceptance_type: "happy_path"
+        evidence_refs:
+          - "E6"
+  - id: "UC-008"
+    title: "报废与处置"
+    priority: P2
+    actors:
+      - "ROLE-003"
+      - "ROLE-005"
+    goal: "发起报废申请，经过审批和财务复核后执行处置"
+    preconditions:
+      - "资产需要退出使用"
+    postconditions:
+      - "资产状态变为 Disposed（终态）"
+      - "保存处置凭证"
+    scenarios:
+      - id: "SCN-021"
+        title: "报废申请与审批"
+        tags:
+          - "@core"
+          - "@happy-path"
+        given: "资产ASSET-001状态为InStock，AssetAdmin发起报废申请"
+        when: "部门经理审批通过；财务人员复核资产净值"
+        then: "资产状态变为Retired；审计日志记录报废审批"
+        acceptance_type: "happy_path"
+        evidence_refs:
+          - "E5"
+      - id: "SCN-022"
+        title: "处置完成进入终态"
+        tags:
+          - "@core"
+        given: "资产ASSET-001状态为Retired，执行了数据擦除"
+        when: "AssetAdmin执行处置（销毁/回收/转卖）"
+        then: "资产状态变为Disposed（终态）；系统保存处置凭证；审计日志记录处置完成"
+        acceptance_type: "happy_path"
+        evidence_refs:
+          - "E5"
+  - id: "UC-009"
+    title: "审计日志"
+    priority: P1
+    actors:
+      - "ROLE-006"
+      - "ROLE-008"
+    goal: "查询和查看所有关键操作的审计日志"
+    preconditions:
+      - "审计日志已记录"
+    postconditions:
+      - "返回符合条件的审计记录"
+    scenarios:
+      - id: "SCN-023"
+        title: "按条件查询审计日志"
+        tags:
+          - "@core"
+          - "@happy-path"
+        given: "Auditor登录系统"
+        when: "Auditor按操作人=张三，时间范围=2026-06-01至2026-06-30查询审计日志"
+        then: "返回符合条件的所有审计记录；每条记录包含操作人、时间、对象类型、对象ID、动作、变更前后数据"
+        acceptance_type: "happy_path"
+        evidence_refs:
+          - "E5"
+  - id: "UC-010"
+    title: "报表统计"
+    priority: P1
+    actors:
+      - "ROLE-002"
+      - "ROLE-003"
+      - "ROLE-005"
+    goal: "查看资产统计报表，了解资产整体状况"
+    preconditions:
+      - "存在资产数据"
+    postconditions:
+      - "返回资产统计信息"
+    scenarios:
+      - id: "SCN-024"
+        title: "查看Dashboard首页统计"
+        tags:
+          - "@core"
+          - "@happy-path"
+        given: "AssetAdmin登录系统"
+        when: "AssetAdmin访问Dashboard首页"
+        then: "显示资产总数卡片；在库数量卡片；借用中数量卡片；维修中数量卡片；超期借用数量卡片；资产状态分布图表"
+        acceptance_type: "happy_path"
+        evidence_refs:
+          - "E3"
+non_functional_requirements:
+  - id: "NFR-001"
+    category: "performance"
+    statement: "支持至少10000条资产记录的查询与管理"
+    metric: "资产记录数"
+    target: "10000"
+    priority: P1
+  - id: "NFR-002"
+    category: "performance"
+    statement: "资产列表支持分页、筛选和排序，响应时间小于2秒"
+    metric: "响应时间"
+    target: "<2s"
+    priority: P1
+  - id: "NFR-003"
+    category: "security"
+    statement: "所有接口必须进行身份认证"
+    metric: "认证覆盖率"
+    target: "100%"
+    priority: P1
+  - id: "NFR-004"
+    category: "security"
+    statement: "关键操作必须进行权限校验，无权限操作返回403"
+    metric: "权限校验覆盖率"
+    target: "100%"
+    priority: P1
+  - id: "NFR-005"
+    category: "availability"
+    statement: "核心流程应具备明确错误提示"
+    metric: "错误提示覆盖率"
+    target: "100%"
+    priority: P2
+  - id: "NFR-006"
+    category: "availability"
+    statement: "批量操作失败时应返回失败原因"
+    metric: "失败原因返回率"
+    target: "100%"
+    priority: P2
+  - id: "NFR-007"
+    category: "maintainability"
+    statement: "状态机转换必须统一校验，禁止硬编码状态转换逻辑"
+    metric: "状态机集中度"
+    target: "100%"
+    priority: P1
+assumptions:
+  - id: "ASM-001"
+    statement: "默认使用简单的用户名密码认证，不涉及SSO/OAuth等外部认证系统"
+    risk: "如果企业需要集成现有IDM系统，需要额外开发"
+  - id: "ASM-002"
+    statement: "前端使用React + Ant Design技术栈"
+    risk: "若企业有其他前端技术偏好，需要替换"
+  - id: "ASM-003"
+    statement: "后端使用Python FastAPI框架"
+    risk: "若企业有Java/.NET技术栈要求，需要替换"
+  - id: "ASM-004"
+    statement: "数据库使用SQLite做开发环境，PostgreSQL做生产环境"
+    risk: "SQLite不适合高并发场景"
+  - id: "ASM-005"
+    statement: "借用超期提醒通过站内通知实现，暂不实现邮件/短信通知"
+    risk: "用户可能不会主动查看站内通知"
+evidence_trace:
+  - id: "E1"
+    heading: "企业级资产管理系统领域知识库 > 1. 系统定位"
+    source_path: "D:/文件/spec实验/test/eams-full-demo/.myspec/kb/raw/default/enterprise-asset-management.md"
+    chunk_id: "5d8d61507fc2"
+  - id: "E2"
+    heading: "企业级资产管理系统领域知识库 > 23. 集成能力"
+    source_path: "D:/文件/spec实验/test/eams-full-demo/.myspec/kb/raw/default/enterprise-asset-management.md"
+    chunk_id: "35669ccd2837"
+  - id: "E3"
+    heading: "企业级资产管理系统领域知识库 > 24. 非功能要求 > 性能"
+    source_path: "D:/文件/spec实验/test/eams-full-demo/.myspec/kb/raw/default/enterprise-asset-management.md"
+    chunk_id: "c98f9fc60709"
+  - id: "E4"
+    heading: "企业级资产管理系统领域知识库 > 3. 核心角色 > 3.8 SystemAdmin 系统管理员"
+    source_path: "D:/文件/spec实验/test/eams-full-demo/.myspec/kb/raw/default/enterprise-asset-management.md"
+    chunk_id: "4cc6e433674a"
+  - id: "E5"
+    heading: "企业级资产管理系统领域知识库 > 4. 权限与职责分离"
+    source_path: "D:/文件/spec实验/test/eams-full-demo/.myspec/kb/raw/default/enterprise-asset-management.md"
+    chunk_id: "ae4cdff11688"
+  - id: "E6"
+    heading: "企业级资产管理系统领域知识库 > 6. 资产台账管理"
+    source_path: "D:/文件/spec实验/test/eams-full-demo/.myspec/kb/raw/default/enterprise-asset-management.md"
+    chunk_id: "0a1f8a522bda"
+  - id: "E7"
+    heading: "企业级资产管理系统领域知识库 > 3. 核心角色 > 3.7 Auditor 审计员"
+    source_path: "D:/文件/spec实验/test/eams-full-demo/.myspec/kb/raw/default/enterprise-asset-management.md"
+    chunk_id: "686831e473bd"
+  - id: "E8"
+    heading: "企业级资产管理系统领域知识库 > 2. 资产范围 > 2.3 云资产"
+    source_path: "D:/文件/spec实验/test/eams-full-demo/.myspec/kb/raw/default/enterprise-asset-management.md"
+    chunk_id: "62d97a76fadd"
+quality:
+  needs_clarification_count: 0
+  generated_from_knowledge_pack: true

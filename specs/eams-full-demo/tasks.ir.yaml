@@ -1,0 +1,2602 @@
+ir_version: "1.0"
+artifact_type: tasks
+feature:
+  id: "eams-full-demo"
+  branch: "eams-full-demo"
+  title: "企业级资产管理系统"
+  summary: "统一管理企业硬件资产、软件资产，云资源、办公设备，生产设备的全生命周期管理系统，具备 EAM 和 ITAM 能力"
+  source_files:
+    - "specs/eams-full-demo/tasks.md"
+blueprint_ref:
+  path: "specs/eams-full-demo/blueprint.ir.yaml"
+  feature_id: "eams-full-demo"
+
+phases:
+  - id: "PHASE-001"
+    name: "Backend Infrastructure"
+    order: 1
+  - id: "PHASE-002"
+    name: "Auth & RBAC"
+    order: 2
+  - id: "PHASE-003"
+    name: "Asset Registry"
+    order: 3
+  - id: "PHASE-004"
+    name: "Checkin"
+    order: 4
+  - id: "PHASE-005"
+    name: "Borrow Request"
+    order: 5
+  - id: "PHASE-006"
+    name: "Approval"
+    order: 6
+  - id: "PHASE-007"
+    name: "Return Acceptance"
+    order: 7
+  - id: "PHASE-008"
+    name: "Audit & Reports"
+    order: 8
+  - id: "PHASE-009"
+    name: "Frontend Infrastructure"
+    order: 9
+  - id: "PHASE-010"
+    name: "Login & Dashboard"
+    order: 10
+  - id: "PHASE-011"
+    name: "Asset Pages"
+    order: 11
+  - id: "PHASE-012"
+    name: "Borrow & Approval Pages"
+    order: 12
+  - id: "PHASE-013"
+    name: "Audit & Reports Pages"
+    order: 13
+  - id: "PHASE-014"
+    name: "User & Role Pages"
+    order: 14
+  - id: "PHASE-015"
+    name: "Frontend Verification"
+    order: 15
+  - id: "PHASE-016"
+    name: "Integration"
+    order: 16
+
+tasks:
+  # Phase 1: Backend Infrastructure
+  - id: "T001"
+    phase_ref: "PHASE-001"
+    type: SETUP
+    status: pending
+    title: "Backend 依赖安装"
+    priority: P1
+    parallel: false
+    depends_on: []
+    target_files:
+      - "backend/requirements.txt"
+    allowed_file_kinds:
+      - config
+    covers:
+      scenarios: []
+      tests: []
+      interfaces: []
+    verification:
+      command: "cd backend && pip install -r requirements.txt"
+      expected: pass
+    tdd:
+      requires_red_task: null
+      requires_green_task: null
+      evidence_file: null
+    done_criteria:
+      - "requirements.txt 存在且包含所有必需依赖"
+      - "依赖安装成功"
+
+  - id: "T002"
+    phase_ref: "PHASE-001"
+    type: SETUP
+    status: pending
+    title: "FastAPI main.py 应用入口"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T001"
+    target_files:
+      - "backend/app/main.py"
+      - "backend/app/__init__.py"
+      - "backend/app/api/__init__.py"
+      - "backend/app/api/v1/__init__.py"
+    allowed_file_kinds:
+      - other
+    covers:
+      scenarios: []
+      tests: []
+      interfaces: []
+    verification:
+      command: "cd backend && python -c \"from app.main import app; print('OK')\""
+      expected: pass
+    tdd:
+      requires_red_task: null
+      requires_green_task: null
+      evidence_file: null
+    done_criteria:
+      - "main.py 存在且可导入"
+      - "FastAPI 应用可正常初始化"
+
+  - id: "T003"
+    phase_ref: "PHASE-001"
+    type: SETUP
+    status: pending
+    title: "数据库 session 配置"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T001"
+    target_files:
+      - "backend/app/infrastructure/database/base.py"
+      - "backend/app/infrastructure/database/session.py"
+    allowed_file_kinds:
+      - other
+    covers:
+      scenarios: []
+      tests: []
+      interfaces: []
+    verification:
+      command: "cd backend && python -c \"from app.infrastructure.database.session import get_db; print('OK')\""
+      expected: pass
+    tdd:
+      requires_red_task: null
+      requires_green_task: null
+      evidence_file: null
+    done_criteria:
+      - "Base 和 get_db 函数可正常导入"
+      - "数据库连接配置正确"
+
+  - id: "T004"
+    phase_ref: "PHASE-001"
+    type: SETUP
+    status: pending
+    title: "Alembic 迁移配置"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T003"
+    target_files:
+      - "backend/alembic/env.py"
+      - "backend/alembic.ini"
+      - "backend/alembic/versions/"
+    allowed_file_kinds:
+      - other
+    covers:
+      scenarios: []
+      tests: []
+      interfaces: []
+    verification:
+      command: "cd backend && alembic current"
+      expected: pass
+    tdd:
+      requires_red_task: null
+      requires_green_task: null
+      evidence_file: null
+    done_criteria:
+      - "Alembic 配置正确"
+      - "可执行 alembic 命令"
+
+  - id: "T005"
+    phase_ref: "PHASE-001"
+    type: SETUP
+    status: pending
+    title: "common 模块 (config/errors/security/audit)"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T002"
+      - "T003"
+    target_files:
+      - "backend/app/common/__init__.py"
+      - "backend/app/common/config.py"
+      - "backend/app/common/errors.py"
+      - "backend/app/common/security.py"
+      - "backend/app/common/audit.py"
+    allowed_file_kinds:
+      - other
+    covers:
+      scenarios: []
+      tests: []
+      interfaces: []
+    verification:
+      command: "cd backend && python -c \"from app.common.security import create_access_token; print('OK')\""
+      expected: pass
+    tdd:
+      requires_red_task: null
+      requires_green_task: null
+      evidence_file: null
+    done_criteria:
+      - "所有 common 模块可正常导入"
+      - "JWT 工具函数可正常使用"
+
+  - id: "T006"
+    phase_ref: "PHASE-001"
+    type: SETUP
+    status: pending
+    title: "domain entities 实体定义"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T005"
+    target_files:
+      - "backend/app/domain/__init__.py"
+      - "backend/app/domain/entities/__init__.py"
+      - "backend/app/domain/entities/enums.py"
+      - "backend/app/domain/entities/user.py"
+      - "backend/app/domain/entities/department.py"
+      - "backend/app/domain/entities/asset.py"
+      - "backend/app/domain/entities/borrow_request.py"
+      - "backend/app/domain/entities/approval_record.py"
+      - "backend/app/domain/entities/audit_log.py"
+      - "backend/app/domain/state_machine.py"
+    allowed_file_kinds:
+      - model
+    covers:
+      scenarios: []
+      tests: []
+      interfaces: []
+    verification:
+      command: "cd backend && python -c \"from app.domain.entities import User, Asset, BorrowRequest; print('OK')\""
+      expected: pass
+    tdd:
+      requires_red_task: null
+      requires_green_task: null
+      evidence_file: null
+    done_criteria:
+      - "所有实体模型可正常导入"
+      - "SQLAlchemy 模型定义正确"
+
+  - id: "T007"
+    phase_ref: "PHASE-001"
+    type: SETUP
+    status: pending
+    title: "repository skeleton 仓储骨架"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T006"
+    target_files:
+      - "backend/app/infrastructure/repositories/__init__.py"
+      - "backend/app/infrastructure/repositories/base.py"
+      - "backend/app/infrastructure/repositories/user_repository.py"
+      - "backend/app/infrastructure/repositories/asset_repository.py"
+      - "backend/app/infrastructure/repositories/borrow_request_repository.py"
+      - "backend/app/infrastructure/repositories/audit_log_repository.py"
+    allowed_file_kinds:
+      - repository
+    covers:
+      scenarios: []
+      tests: []
+      interfaces: []
+    verification:
+      command: "cd backend && python -c \"from app.infrastructure.repositories import UserRepository; print('OK')\""
+      expected: pass
+    tdd:
+      requires_red_task: null
+      requires_green_task: null
+      evidence_file: null
+    done_criteria:
+      - "Repository 基类存在"
+      - "各实体仓储类可正常导入"
+
+  # Phase 2: Auth & RBAC
+  - id: "T008"
+    phase_ref: "PHASE-002"
+    type: RED
+    status: pending
+    title: "RED - 用户认证测试"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T007"
+    target_files:
+      - "backend/tests/conftest.py"
+      - "backend/tests/integration/test_auth.py"
+    allowed_file_kinds:
+      - test
+      - config
+    covers:
+      scenarios:
+        - "SCN-001"
+        - "SCN-002"
+      tests:
+        - "TEST-003"
+        - "TEST-004"
+      interfaces: []
+    verification:
+      command: "cd backend && pytest tests/integration/test_auth.py -v"
+      expected: fail
+    tdd:
+      requires_red_task: null
+      requires_green_task: null
+      evidence_file: null
+    done_criteria:
+      - "测试文件存在且可运行"
+      - "测试按预期失败"
+
+  - id: "T009"
+    phase_ref: "PHASE-002"
+    type: GREEN
+    status: pending
+    title: "GREEN - 用户认证实现"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T008"
+    target_files:
+      - "backend/app/application/services/auth_service.py"
+      - "backend/app/api/deps.py"
+      - "backend/app/api/v1/endpoints/auth.py"
+    allowed_file_kinds:
+      - api
+      - service
+    covers:
+      scenarios:
+        - "SCN-001"
+        - "SCN-002"
+      tests:
+        - "TEST-003"
+        - "TEST-004"
+      interfaces:
+        - "IFACE-001"
+    verification:
+      command: "cd backend && pytest tests/integration/test_auth.py -v"
+      expected: pass
+    tdd:
+      requires_red_task: "T008"
+      requires_green_task: null
+      evidence_file: ".myspec/tdd/T009.yaml"
+    done_criteria:
+      - "登录功能正常"
+      - "JWT token 生成正确"
+      - "所有认证测试通过"
+
+  - id: "T010"
+    phase_ref: "PHASE-002"
+    type: REFACTOR
+    status: pending
+    title: "REFACTOR - 用户认证重构"
+    priority: P2
+    parallel: false
+    depends_on:
+      - "T009"
+    target_files:
+      - "backend/app/api/v1/endpoints/auth.py"
+      - "backend/app/application/services/auth_service.py"
+    allowed_file_kinds:
+      - api
+      - service
+      - test
+    covers:
+      scenarios:
+        - "SCN-001"
+        - "SCN-002"
+      tests:
+        - "TEST-003"
+        - "TEST-004"
+      interfaces:
+        - "IFACE-001"
+    verification:
+      command: "cd backend && pytest tests/integration/test_auth.py -v"
+      expected: pass
+    tdd:
+      requires_red_task: null
+      requires_green_task: "T009"
+      evidence_file: ".myspec/tdd/T010.yaml"
+    done_criteria:
+      - "测试全部通过"
+      - "代码结构更清晰"
+
+  - id: "T011"
+    phase_ref: "PHASE-002"
+    type: RED
+    status: pending
+    title: "RED - RBAC 权限测试"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T009"
+    target_files:
+      - "backend/tests/integration/test_auth.py"
+    allowed_file_kinds:
+      - test
+    covers:
+      scenarios:
+        - "SCN-003"
+      tests:
+        - "TEST-005"
+      interfaces: []
+    verification:
+      command: "cd backend && pytest tests/integration/test_auth.py::TestRBACAuthorization -v"
+      expected: fail
+    tdd:
+      requires_red_task: null
+      requires_green_task: null
+      evidence_file: null
+    done_criteria:
+      - "RBAC 测试存在且可运行"
+      - "测试按预期失败"
+
+  - id: "T012"
+    phase_ref: "PHASE-002"
+    type: GREEN
+    status: pending
+    title: "GREEN - RBAC 权限实现"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T011"
+    target_files:
+      - "backend/app/common/security.py"
+      - "backend/app/api/deps.py"
+      - "backend/app/api/v1/endpoints/assets.py"
+    allowed_file_kinds:
+      - api
+      - service
+    covers:
+      scenarios:
+        - "SCN-003"
+      tests:
+        - "TEST-005"
+      interfaces:
+        - "IFACE-003"
+    verification:
+      command: "cd backend && pytest tests/integration/test_auth.py::TestRBACAuthorization -v"
+      expected: pass
+    tdd:
+      requires_red_task: "T011"
+      requires_green_task: null
+      evidence_file: ".myspec/tdd/T012.yaml"
+    done_criteria:
+      - "RBAC 权限校验正确实现"
+      - "Auditor 无法创建资产"
+      - "各角色权限正确"
+
+  - id: "T013"
+    phase_ref: "PHASE-002"
+    type: REFACTOR
+    status: pending
+    title: "REFACTOR - RBAC 权限重构"
+    priority: P2
+    parallel: false
+    depends_on:
+      - "T012"
+    target_files:
+      - "backend/app/common/security.py"
+      - "backend/app/api/deps.py"
+    allowed_file_kinds:
+      - api
+      - service
+      - test
+    covers:
+      scenarios:
+        - "SCN-003"
+      tests:
+        - "TEST-005"
+      interfaces: []
+    verification:
+      command: "cd backend && pytest tests/integration/test_auth.py -v"
+      expected: pass
+    tdd:
+      requires_red_task: null
+      requires_green_task: "T012"
+      evidence_file: ".myspec/tdd/T013.yaml"
+    done_criteria:
+      - "权限代码更简洁"
+      - "测试全部通过"
+
+  - id: "T014"
+    phase_ref: "PHASE-002"
+    type: RED
+    status: pending
+    title: "RED - SoD 职责分离测试"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T012"
+    target_files:
+      - "backend/tests/integration/test_borrow_requests.py"
+    allowed_file_kinds:
+      - test
+    covers:
+      scenarios:
+        - "SCN-012"
+      tests:
+        - "TEST-012"
+      interfaces: []
+    verification:
+      command: "cd backend && pytest tests/integration/test_borrow_requests.py::TestBorrowRequestApproval::test_sod_violation_applicant_approval -v"
+      expected: fail
+    tdd:
+      requires_red_task: null
+      requires_green_task: null
+      evidence_file: null
+    done_criteria:
+      - "SoD 测试存在且可运行"
+      - "测试按预期失败"
+
+  - id: "T015"
+    phase_ref: "PHASE-002"
+    type: GREEN
+    status: pending
+    title: "GREEN - SoD 职责分离实现"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T014"
+    target_files:
+      - "backend/app/application/services/borrow_request_service.py"
+      - "backend/app/api/v1/endpoints/approvals.py"
+    allowed_file_kinds:
+      - api
+      - service
+    covers:
+      scenarios:
+        - "SCN-012"
+      tests:
+        - "TEST-012"
+      interfaces:
+        - "IFACE-006"
+    verification:
+      command: "cd backend && pytest tests/integration/test_borrow_requests.py::TestBorrowRequestApproval::test_sod_violation_applicant_approval -v"
+      expected: pass
+    tdd:
+      requires_red_task: "T014"
+      requires_green_task: null
+      evidence_file: ".myspec/tdd/T015.yaml"
+    done_criteria:
+      - "SoD 校验正确实现"
+      - "申请人无法审批自己的申请"
+      - "测试通过"
+
+  # Phase 3: Asset Registry
+  - id: "T016"
+    phase_ref: "PHASE-003"
+    type: RED
+    status: pending
+    title: "RED - 资产 CRUD 测试"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T007"
+    target_files:
+      - "backend/tests/integration/test_assets.py"
+    allowed_file_kinds:
+      - test
+    covers:
+      scenarios:
+        - "SCN-004"
+        - "SCN-005"
+      tests:
+        - "TEST-006"
+        - "TEST-007"
+      interfaces: []
+    verification:
+      command: "cd backend && pytest tests/integration/test_assets.py -v"
+      expected: fail
+    tdd:
+      requires_red_task: null
+      requires_green_task: null
+      evidence_file: null
+    done_criteria:
+      - "资产 CRUD 测试存在且可运行"
+      - "测试按预期失败"
+
+  - id: "T017"
+    phase_ref: "PHASE-003"
+    type: GREEN
+    status: pending
+    title: "GREEN - 资产 CRUD 实现"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T016"
+    target_files:
+      - "backend/app/application/services/asset_service.py"
+      - "backend/app/api/v1/endpoints/assets.py"
+      - "backend/app/infrastructure/repositories/asset_repository.py"
+    allowed_file_kinds:
+      - api
+      - service
+      - repository
+    covers:
+      scenarios:
+        - "SCN-004"
+        - "SCN-005"
+      tests:
+        - "TEST-006"
+        - "TEST-007"
+      interfaces:
+        - "IFACE-002"
+        - "IFACE-003"
+    verification:
+      command: "cd backend && pytest tests/integration/test_assets.py -v"
+      expected: pass
+    tdd:
+      requires_red_task: "T016"
+      requires_green_task: null
+      evidence_file: ".myspec/tdd/T017.yaml"
+    done_criteria:
+      - "资产 CRUD 功能正常"
+      - "唯一 asset_tag 生成正确"
+      - "分页查询正确"
+      - "所有测试通过"
+
+  - id: "T018"
+    phase_ref: "PHASE-003"
+    type: RED
+    status: pending
+    title: "RED - 资产状态机测试"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T007"
+    target_files:
+      - "backend/tests/unit/test_state_machine.py"
+    allowed_file_kinds:
+      - test
+    covers:
+      scenarios:
+        - "SCN-009"
+      tests:
+        - "TEST-001"
+        - "TEST-002"
+      interfaces: []
+    verification:
+      command: "cd backend && pytest tests/unit/test_state_machine.py -v"
+      expected: fail
+    tdd:
+      requires_red_task: null
+      requires_green_task: null
+      evidence_file: null
+    done_criteria:
+      - "状态机测试存在且可运行"
+      - "测试按预期失败"
+
+  - id: "T019"
+    phase_ref: "PHASE-003"
+    type: GREEN
+    status: pending
+    title: "GREEN - 资产状态机实现"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T018"
+    target_files:
+      - "backend/app/domain/state_machine.py"
+    allowed_file_kinds:
+      - model
+    covers:
+      scenarios:
+        - "SCN-009"
+      tests:
+        - "TEST-001"
+        - "TEST-002"
+      interfaces: []
+    verification:
+      command: "cd backend && pytest tests/unit/test_state_machine.py -v"
+      expected: pass
+    tdd:
+      requires_red_task: "T018"
+      requires_green_task: null
+      evidence_file: ".myspec/tdd/T019.yaml"
+    done_criteria:
+      - "状态机规则正确实现"
+      - "InStock 可借用"
+      - "Disposed 是终态"
+      - "所有测试通过"
+
+  # Phase 4: Checkin
+  - id: "T020"
+    phase_ref: "PHASE-004"
+    type: RED
+    status: pending
+    title: "RED - 入库验收测试"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T017"
+    target_files:
+      - "backend/tests/integration/test_assets.py"
+    allowed_file_kinds:
+      - test
+    covers:
+      scenarios:
+        - "SCN-007"
+        - "SCN-008"
+      tests:
+        - "TEST-008"
+      interfaces: []
+    verification:
+      command: "cd backend && pytest tests/integration/test_assets.py::TestAssetStockIn -v"
+      expected: fail
+    tdd:
+      requires_red_task: null
+      requires_green_task: null
+      evidence_file: null
+    done_criteria:
+      - "入库验收测试存在且可运行"
+      - "测试按预期失败"
+
+  - id: "T021"
+    phase_ref: "PHASE-004"
+    type: GREEN
+    status: pending
+    title: "GREEN - 入库验收实现"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T020"
+    target_files:
+      - "backend/app/application/services/asset_service.py"
+      - "backend/app/api/v1/endpoints/assets.py"
+    allowed_file_kinds:
+      - api
+      - service
+    covers:
+      scenarios:
+        - "SCN-007"
+        - "SCN-008"
+      tests:
+        - "TEST-008"
+      interfaces:
+        - "IFACE-004"
+    verification:
+      command: "cd backend && pytest tests/integration/test_assets.py::TestAssetStockIn -v"
+      expected: pass
+    tdd:
+      requires_red_task: "T020"
+      requires_green_task: null
+      evidence_file: ".myspec/tdd/T021.yaml"
+    done_criteria:
+      - "入库验收功能正确"
+      - "验收通过后状态变为 InStock"
+      - "验收不通过保持原状态"
+      - "审计日志正确记录"
+      - "所有测试通过"
+
+  # Phase 5: Borrow Request
+  - id: "T022"
+    phase_ref: "PHASE-005"
+    type: RED
+    status: pending
+    title: "RED - 借用申请创建测试"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T017"
+    target_files:
+      - "backend/tests/integration/test_borrow_requests.py"
+    allowed_file_kinds:
+      - test
+    covers:
+      scenarios:
+        - "SCN-009"
+      tests:
+        - "TEST-009"
+      interfaces: []
+    verification:
+      command: "cd backend && pytest tests/integration/test_borrow_requests.py::TestBorrowRequestCreation -v"
+      expected: fail
+    tdd:
+      requires_red_task: null
+      requires_green_task: null
+      evidence_file: null
+    done_criteria:
+      - "借用申请测试存在且可运行"
+      - "测试按预期失败"
+
+  - id: "T023"
+    phase_ref: "PHASE-005"
+    type: GREEN
+    status: completed
+    title: "GREEN - 借用申请创建实现"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T022"
+    target_files:
+      - "backend/app/application/services/borrow_request_service.py"
+      - "backend/app/api/v1/endpoints/borrow_requests.py"
+    allowed_file_kinds:
+      - api
+      - service
+    covers:
+      scenarios:
+        - "SCN-009"
+      tests:
+        - "TEST-009"
+      interfaces:
+        - "IFACE-005"
+    verification:
+      command: "cd backend && pytest tests/integration/test_borrow_requests.py::TestBorrowRequestCreation -v"
+      expected: pass
+    tdd:
+      requires_red_task: "T022"
+      requires_green_task: null
+      evidence_file: ".myspec/tdd/T023.yaml"
+    done_criteria:
+      - "借用申请创建成功"
+      - "状态变为 Pending"
+      - "只能借用 InStock 资产"
+      - "所有测试通过"
+
+  # Phase 6: Approval
+  - id: "T024"
+    phase_ref: "PHASE-006"
+    type: RED
+    status: completed
+    title: "RED - 部门经理审批测试"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T023"
+    target_files:
+      - "backend/tests/integration/test_borrow_requests.py"
+    allowed_file_kinds:
+      - test
+    covers:
+      scenarios:
+        - "SCN-010"
+      tests:
+        - "TEST-010"
+      interfaces: []
+    verification:
+      command: "cd backend && pytest tests/integration/test_borrow_requests.py::TestBorrowRequestApproval::test_dept_manager_approval -v"
+      expected: fail
+    tdd:
+      requires_red_task: null
+      requires_green_task: null
+      evidence_file: null
+    done_criteria:
+      - "部门经理审批测试存在且可运行"
+      - "测试按预期失败"
+
+  - id: "T025"
+    phase_ref: "PHASE-006"
+    type: GREEN
+    status: completed
+    title: "GREEN - 部门经理审批实现"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T024"
+    target_files:
+      - "backend/app/application/services/borrow_request_service.py"
+      - "backend/app/api/v1/endpoints/approvals.py"
+    allowed_file_kinds:
+      - api
+      - service
+    covers:
+      scenarios:
+        - "SCN-010"
+      tests:
+        - "TEST-010"
+      interfaces:
+        - "IFACE-006"
+    verification:
+      command: "cd backend && pytest tests/integration/test_borrow_requests.py::TestBorrowRequestApproval::test_dept_manager_approval -v"
+      expected: pass
+    tdd:
+      requires_red_task: "T024"
+      requires_green_task: null
+      evidence_file: ".myspec/tdd/T025.yaml"
+    done_criteria:
+      - "部门经理审批成功"
+      - "状态变为 DeptManagerApproved"
+      - "只能审批本部门申请"
+      - "所有测试通过"
+
+  - id: "T026"
+    phase_ref: "PHASE-006"
+    type: RED
+    status: completed
+    title: "RED - 资产管理员审批测试"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T025"
+    target_files:
+      - "backend/tests/integration/test_borrow_requests.py"
+    allowed_file_kinds:
+      - test
+    covers:
+      scenarios:
+        - "SCN-011"
+      tests:
+        - "TEST-011"
+      interfaces: []
+    verification:
+      command: "cd backend && pytest tests/integration/test_borrow_requests.py::TestBorrowRequestApproval::test_asset_admin_approval -v"
+      expected: fail
+    tdd:
+      requires_red_task: null
+      requires_green_task: null
+      evidence_file: null
+    done_criteria:
+      - "资产管理员审批测试存在且可运行"
+      - "测试按预期失败"
+
+  - id: "T027"
+    phase_ref: "PHASE-006"
+    type: GREEN
+    status: completed
+    title: "GREEN - 资产管理员审批实现"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T026"
+    target_files:
+      - "backend/app/application/services/borrow_request_service.py"
+      - "backend/app/api/v1/endpoints/approvals.py"
+    allowed_file_kinds:
+      - api
+      - service
+    covers:
+      scenarios:
+        - "SCN-011"
+      tests:
+        - "TEST-011"
+      interfaces:
+        - "IFACE-006"
+    verification:
+      command: "cd backend && pytest tests/integration/test_borrow_requests.py::TestBorrowRequestApproval::test_asset_admin_approval -v"
+      expected: pass
+    tdd:
+      requires_red_task: "T026"
+      requires_green_task: null
+      evidence_file: ".myspec/tdd/T027.yaml"
+    done_criteria:
+      - "资产管理员审批成功"
+      - "资产状态变为 Borrowed"
+      - "借用申请状态变为 Approved"
+      - "所有测试通过"
+
+  # Phase 7: Return Acceptance
+  - id: "T028"
+    phase_ref: "PHASE-007"
+    type: RED
+    status: completed
+    title: "RED - 归还验收测试"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T027"
+    target_files:
+      - "backend/tests/integration/test_returns.py"
+    allowed_file_kinds:
+      - test
+    covers:
+      scenarios:
+        - "SCN-014"
+        - "SCN-015"
+        - "SCN-016"
+      tests:
+        - "TEST-013"
+        - "TEST-014"
+        - "TEST-015"
+      interfaces: []
+    verification:
+      command: "cd backend && pytest tests/integration/test_returns.py -v"
+      expected: fail
+    tdd:
+      requires_red_task: null
+      requires_green_task: null
+      evidence_file: null
+    done_criteria:
+      - "归还验收测试存在且可运行"
+      - "测试按预期失败"
+
+  - id: "T029"
+    phase_ref: "PHASE-007"
+    type: GREEN
+    status: completed
+    title: "GREEN - 归还验收实现"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T028"
+    target_files:
+      - "backend/app/application/services/borrow_request_service.py"
+      - "backend/app/api/v1/endpoints/returns.py"
+    allowed_file_kinds:
+      - api
+      - service
+    covers:
+      scenarios:
+        - "SCN-014"
+        - "SCN-015"
+        - "SCN-016"
+      tests:
+        - "TEST-013"
+        - "TEST-014"
+        - "TEST-015"
+      interfaces:
+        - "IFACE-007"
+    verification:
+      command: "cd backend && pytest tests/integration/test_returns.py -v"
+      expected: pass
+    tdd:
+      requires_red_task: "T028"
+      requires_green_task: null
+      evidence_file: ".myspec/tdd/T029.yaml"
+    done_criteria:
+      - "正常归还验收成功"
+      - "损坏归还进入维修流程"
+      - "缺失归还进入丢失流程"
+      - "审计日志正确记录"
+      - "所有测试通过"
+
+  # Phase 8: Audit & Reports
+  - id: "T030"
+    phase_ref: "PHASE-008"
+    type: RED
+    status: completed
+    title: "RED - 审计日志测试"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T015"
+    target_files:
+      - "backend/tests/integration/test_audit_logs.py"
+    allowed_file_kinds:
+      - test
+    covers:
+      scenarios:
+        - "SCN-023"
+      tests:
+        - "TEST-016"
+      interfaces: []
+    verification:
+      command: "cd backend && pytest tests/integration/test_audit_logs.py -v"
+      expected: fail
+    tdd:
+      requires_red_task: null
+      requires_green_task: null
+      evidence_file: null
+    done_criteria:
+      - "审计日志测试存在且可运行"
+      - "测试按预期失败"
+
+  - id: "T031"
+    phase_ref: "PHASE-008"
+    type: GREEN
+    status: completed
+    title: "GREEN - 审计日志实现"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T030"
+    target_files:
+      - "backend/app/application/services/audit_service.py"
+      - "backend/app/api/v1/endpoints/audit_logs.py"
+    allowed_file_kinds:
+      - api
+      - service
+    covers:
+      scenarios:
+        - "SCN-023"
+      tests:
+        - "TEST-016"
+      interfaces:
+        - "IFACE-008"
+    verification:
+      command: "cd backend && pytest tests/integration/test_audit_logs.py -v"
+      expected: pass
+    tdd:
+      requires_red_task: "T030"
+      requires_green_task: null
+      evidence_file: ".myspec/tdd/T031.yaml"
+    done_criteria:
+      - "审计日志查询功能正常"
+      - "支持多条件查询"
+      - "审计日志不可删除"
+      - "所有测试通过"
+
+  - id: "T032"
+    phase_ref: "PHASE-008"
+    type: RED
+    status: completed
+    title: "RED - 基础报表测试"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T031"
+    target_files:
+      - "backend/tests/integration/test_reports.py"
+    allowed_file_kinds:
+      - test
+    covers:
+      scenarios:
+        - "SCN-024"
+      tests:
+        - "TEST-017"
+      interfaces: []
+    verification:
+      command: "cd backend && pytest tests/integration/test_reports.py -v"
+      expected: fail
+    tdd:
+      requires_red_task: null
+      requires_green_task: null
+      evidence_file: null
+    done_criteria:
+      - "报表测试存在且可运行"
+      - "测试按预期失败"
+
+  - id: "T033"
+    phase_ref: "PHASE-008"
+    type: GREEN
+    status: completed
+    title: "GREEN - 基础报表实现"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T032"
+    target_files:
+      - "backend/app/api/v1/endpoints/reports.py"
+    allowed_file_kinds:
+      - api
+      - service
+    covers:
+      scenarios:
+        - "SCN-024"
+      tests: []
+      interfaces:
+        - "IFACE-009"
+    verification:
+      command: "cd backend && pytest tests/integration/test_reports.py -v"
+      expected: pass
+    tdd:
+      requires_red_task: "T032"
+      requires_green_task: null
+      evidence_file: ".myspec/tdd/T033.yaml"
+    done_criteria:
+      - "Dashboard 统计正确"
+      - "资产状态分布正确"
+      - "所有测试通过"
+
+  # Phase 9: Frontend Infrastructure
+  - id: "T034"
+    phase_ref: "PHASE-009"
+    type: SETUP
+    status: completed
+    title: "Frontend 项目初始化"
+    priority: P1
+    parallel: true
+    depends_on: []
+    target_files:
+      - "frontend/package.json"
+      - "frontend/vite.config.ts"
+      - "frontend/tsconfig.json"
+      - "frontend/index.html"
+    allowed_file_kinds:
+      - config
+    covers:
+      scenarios: []
+      tests: []
+      interfaces: []
+    verification:
+      command: "cd frontend && npm install"
+      expected: pass
+    tdd:
+      requires_red_task: null
+      requires_green_task: null
+      evidence_file: null
+    done_criteria:
+      - "package.json 存在且包含所有依赖"
+      - "npm install 成功"
+      - "项目可编译"
+
+  - id: "T035"
+    phase_ref: "PHASE-009"
+    type: SETUP
+    status: completed
+    title: "main.tsx, App.tsx 入口文件"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T034"
+    target_files:
+      - "frontend/src/main.tsx"
+      - "frontend/src/App.tsx"
+      - "frontend/src/vite-env.d.ts"
+    allowed_file_kinds:
+      - other
+    covers:
+      scenarios: []
+      tests: []
+      interfaces: []
+    verification:
+      command: "cd frontend && npm run build"
+      expected: pass
+    tdd:
+      requires_red_task: null
+      requires_green_task: null
+      evidence_file: null
+    done_criteria:
+      - "应用入口文件存在"
+      - "可正常构建"
+
+  - id: "T036"
+    phase_ref: "PHASE-009"
+    type: SETUP
+    status: completed
+    title: "router 路由配置"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T035"
+    target_files:
+      - "frontend/src/router/index.tsx"
+    allowed_file_kinds:
+      - other
+    covers:
+      scenarios: []
+      tests: []
+      interfaces: []
+    verification:
+      command: "cd frontend && npm run build"
+      expected: pass
+    tdd:
+      requires_red_task: null
+      requires_green_task: null
+      evidence_file: null
+    done_criteria:
+      - "路由配置正确"
+      - "路由守卫正确实现"
+
+  - id: "T037"
+    phase_ref: "PHASE-009"
+    type: SETUP
+    status: completed
+    title: "layouts (AppLayout, AuthLayout)"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T035"
+    target_files:
+      - "frontend/src/layouts/AppLayout.tsx"
+      - "frontend/src/layouts/AuthLayout.tsx"
+    allowed_file_kinds:
+      - other
+    covers:
+      scenarios: []
+      tests: []
+      interfaces: []
+    verification:
+      command: "cd frontend && npm run build"
+      expected: pass
+    tdd:
+      requires_red_task: null
+      requires_green_task: null
+      evidence_file: null
+    done_criteria:
+      - "布局组件存在"
+      - "菜单动态显示正确"
+
+  - id: "T038"
+    phase_ref: "PHASE-009"
+    type: SETUP
+    status: completed
+    title: "axios client 配置"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T034"
+    target_files:
+      - "frontend/src/api/axios.ts"
+      - "frontend/src/types/"
+    allowed_file_kinds:
+      - other
+    covers:
+      scenarios: []
+      tests: []
+      interfaces: []
+    verification:
+      command: "cd frontend && npm run build"
+      expected: pass
+    tdd:
+      requires_red_task: null
+      requires_green_task: null
+      evidence_file: null
+    done_criteria:
+      - "Axios 配置正确"
+      - "Token 自动添加到请求头"
+
+  - id: "T039"
+    phase_ref: "PHASE-009"
+    type: SETUP
+    status: completed
+    title: "auth store 状态管理"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T037"
+    target_files:
+      - "frontend/src/store/authStore.ts"
+    allowed_file_kinds:
+      - other
+    covers:
+      scenarios: []
+      tests: []
+      interfaces: []
+    verification:
+      command: "cd frontend && npm run build"
+      expected: pass
+    tdd:
+      requires_red_task: null
+      requires_green_task: null
+      evidence_file: null
+    done_criteria:
+      - "Auth store 正确实现"
+      - "状态持久化正确"
+
+  # Phase 10: Login & Dashboard
+  - id: "T040"
+    phase_ref: "PHASE-010"
+    type: RED
+    status: completed
+    title: "RED - LoginPage 测试"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T038"
+    target_files:
+      - "frontend/src/tests/LoginPage.test.tsx"
+    allowed_file_kinds:
+      - test
+    covers:
+      scenarios:
+        - "SCN-001"
+      tests:
+        - "TEST-101"
+        - "TEST-102"
+        - "TEST-103"
+      interfaces:
+        - "IFACE-001"
+    verification:
+      command: "cd frontend && npm test -- --run src/tests/LoginPage.test.tsx"
+      expected: fail
+    tdd:
+      requires_red_task: null
+      requires_green_task: null
+      evidence_file: null
+    done_criteria:
+      - "LoginPage 测试存在且可运行"
+      - "测试按预期失败"
+
+  - id: "T041"
+    phase_ref: "PHASE-010"
+    type: GREEN
+    status: completed
+    title: "GREEN - LoginPage 实现"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T040"
+    target_files:
+      - "frontend/src/pages/LoginPage.tsx"
+      - "frontend/src/api/auth.ts"
+    allowed_file_kinds:
+      - other
+    covers:
+      scenarios:
+        - "SCN-001"
+      tests:
+        - "TEST-101"
+        - "TEST-102"
+        - "TEST-103"
+      interfaces:
+        - "IFACE-001"
+    verification:
+      command: "cd frontend && npm test -- --run src/tests/LoginPage.test.tsx"
+      expected: pass
+    tdd:
+      requires_red_task: "T040"
+      requires_green_task: null
+      evidence_file: ".myspec/tdd/T041.yaml"
+    done_criteria:
+      - "登录表单正确实现"
+      - "登录 API 正确调用"
+      - "Token 保存到 localStorage"
+      - "测试通过"
+
+  - id: "T042"
+    phase_ref: "PHASE-010"
+    type: RED
+    status: completed
+    title: "RED - DashboardPage 测试"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T041"
+    target_files:
+      - "frontend/src/tests/DashboardPage.test.tsx"
+    allowed_file_kinds:
+      - test
+    covers:
+      scenarios:
+        - "SCN-024"
+      tests:
+        - "TEST-104"
+        - "TEST-105"
+      interfaces:
+        - "IFACE-009"
+    verification:
+      command: "cd frontend && npm test -- --run src/tests/DashboardPage.test.tsx"
+      expected: fail
+    tdd:
+      requires_red_task: null
+      requires_green_task: null
+      evidence_file: null
+    done_criteria:
+      - "DashboardPage 测试存在且可运行"
+      - "测试按预期失败"
+
+  - id: "T043"
+    phase_ref: "PHASE-010"
+    type: GREEN
+    status: completed
+    title: "GREEN - DashboardPage 实现"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T042"
+    target_files:
+      - "frontend/src/pages/DashboardPage.tsx"
+      - "frontend/src/api/reports.ts"
+    allowed_file_kinds:
+      - other
+    covers:
+      scenarios:
+        - "SCN-024"
+      tests:
+        - "TEST-104"
+        - "TEST-105"
+      interfaces:
+        - "IFACE-009"
+    verification:
+      command: "cd frontend && npm test -- --run src/tests/DashboardPage.test.tsx"
+      expected: pass
+    tdd:
+      requires_red_task: "T042"
+      requires_green_task: null
+      evidence_file: ".myspec/tdd/T043.yaml"
+    done_criteria:
+      - "Dashboard 页面正确实现"
+      - "统计卡片显示正确"
+      - "测试通过"
+
+  # Phase 11: Asset Pages
+  - id: "T044"
+    phase_ref: "PHASE-011"
+    type: RED
+    status: completed
+    title: "RED - AssetListPage 测试"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T039"
+    target_files:
+      - "frontend/src/tests/AssetListPage.test.tsx"
+    allowed_file_kinds:
+      - test
+    covers:
+      scenarios:
+        - "SCN-005"
+      tests:
+        - "TEST-106"
+        - "TEST-107"
+      interfaces:
+        - "IFACE-002"
+    verification:
+      command: "cd frontend && npm test -- --run src/tests/AssetListPage.test.tsx"
+      expected: fail
+    tdd:
+      requires_red_task: null
+      requires_green_task: null
+      evidence_file: null
+    done_criteria:
+      - "AssetListPage 测试存在且可运行"
+      - "测试按预期失败"
+
+  - id: "T045"
+    phase_ref: "PHASE-011"
+    type: GREEN
+    status: completed
+    title: "GREEN - AssetListPage 实现"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T044"
+    target_files:
+      - "frontend/src/pages/assets/AssetListPage.tsx"
+      - "frontend/src/api/assets.ts"
+    allowed_file_kinds:
+      - other
+    covers:
+      scenarios:
+        - "SCN-005"
+      tests:
+        - "TEST-106"
+        - "TEST-107"
+      interfaces:
+        - "IFACE-002"
+    verification:
+      command: "cd frontend && npm test -- --run src/tests/AssetListPage.test.tsx"
+      expected: pass
+    tdd:
+      requires_red_task: "T044"
+      requires_green_task: null
+      evidence_file: ".myspec/tdd/T045.yaml"
+    done_criteria:
+      - "资产列表页面正确实现"
+      - "筛选和分页正确"
+      - "测试通过"
+
+  - id: "T046"
+    phase_ref: "PHASE-011"
+    type: RED
+    status: completed
+    title: "RED - AssetDetailPage 测试"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T045"
+    target_files:
+      - "frontend/src/tests/AssetDetailPage.test.tsx"
+    allowed_file_kinds:
+      - test
+    covers:
+      scenarios:
+        - "SCN-006"
+      tests:
+        - "TEST-FE-001"
+      interfaces:
+        - "IFACE-002"
+    verification:
+      command: "cd frontend && npm test -- --run src/tests/AssetDetailPage.test.tsx"
+      expected: fail
+    tdd:
+      requires_red_task: null
+      requires_green_task: null
+      evidence_file: null
+    done_criteria:
+      - "AssetDetailPage 测试存在且可运行"
+      - "测试按预期失败"
+
+  - id: "T047"
+    phase_ref: "PHASE-011"
+    type: GREEN
+    status: completed
+    title: "GREEN - AssetDetailPage 实现"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T046"
+    target_files:
+      - "frontend/src/pages/assets/AssetDetailPage.tsx"
+    allowed_file_kinds:
+      - other
+    covers:
+      scenarios:
+        - "SCN-006"
+      tests: []
+      interfaces:
+        - "IFACE-002"
+    verification:
+      command: "cd frontend && npm test -- --run src/tests/AssetDetailPage.test.tsx"
+      expected: pass
+    tdd:
+      requires_red_task: "T046"
+      requires_green_task: null
+      evidence_file: ".myspec/tdd/T047.yaml"
+    done_criteria:
+      - "资产详情页面正确实现"
+      - "生命周期历史正确展示"
+      - "测试通过"
+
+  - id: "T048"
+    phase_ref: "PHASE-011"
+    type: RED
+    status: completed
+    title: "RED - AssetCreatePage 测试"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T045"
+    target_files:
+      - "frontend/src/tests/AssetCreatePage.test.tsx"
+    allowed_file_kinds:
+      - test
+    covers:
+      scenarios:
+        - "SCN-004"
+      tests:
+        - "TEST-FE-002"
+      interfaces:
+        - "IFACE-003"
+    verification:
+      command: "cd frontend && npm test -- --run src/tests/AssetCreatePage.test.tsx"
+      expected: fail
+    tdd:
+      requires_red_task: null
+      requires_green_task: null
+      evidence_file: null
+    done_criteria:
+      - "AssetCreatePage 测试存在且可运行"
+      - "测试按预期失败"
+
+  - id: "T049"
+    phase_ref: "PHASE-011"
+    type: GREEN
+    status: completed
+    title: "GREEN - AssetCreatePage 实现"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T048"
+    target_files:
+      - "frontend/src/pages/assets/AssetCreatePage.tsx"
+    allowed_file_kinds:
+      - other
+    covers:
+      scenarios:
+        - "SCN-004"
+      tests: []
+      interfaces:
+        - "IFACE-003"
+    verification:
+      command: "cd frontend && npm test -- --run src/tests/AssetCreatePage.test.tsx"
+      expected: pass
+    tdd:
+      requires_red_task: "T048"
+      requires_green_task: null
+      evidence_file: ".myspec/tdd/T049.yaml"
+    done_criteria:
+      - "新增资产页面正确实现"
+      - "表单校验正确"
+      - "测试通过"
+
+  - id: "T050"
+    phase_ref: "PHASE-011"
+    type: RED
+    status: completed
+    title: "RED - AssetCheckinPage 测试"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T045"
+    target_files:
+      - "frontend/src/tests/AssetCheckinPage.test.tsx"
+    allowed_file_kinds:
+      - test
+    covers:
+      scenarios:
+        - "SCN-007"
+        - "SCN-008"
+      tests:
+        - "TEST-FE-003"
+      interfaces:
+        - "IFACE-004"
+    verification:
+      command: "cd frontend && npm test -- --run src/tests/AssetCheckinPage.test.tsx"
+      expected: fail
+    tdd:
+      requires_red_task: null
+      requires_green_task: null
+      evidence_file: null
+    done_criteria:
+      - "AssetCheckinPage 测试存在且可运行"
+      - "测试按预期失败"
+
+  - id: "T051"
+    phase_ref: "PHASE-011"
+    type: GREEN
+    status: completed
+    title: "GREEN - AssetCheckinPage 实现"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T050"
+    target_files:
+      - "frontend/src/pages/assets/AssetCheckinPage.tsx"
+    allowed_file_kinds:
+      - other
+    covers:
+      scenarios:
+        - "SCN-007"
+        - "SCN-008"
+      tests: []
+      interfaces:
+        - "IFACE-004"
+    verification:
+      command: "cd frontend && npm test -- --run src/tests/AssetCheckinPage.test.tsx"
+      expected: pass
+    tdd:
+      requires_red_task: "T050"
+      requires_green_task: null
+      evidence_file: ".myspec/tdd/T051.yaml"
+    done_criteria:
+      - "资产入库页面正确实现"
+      - "验收表单正确"
+      - "测试通过"
+
+  # Phase 12: Borrow & Approval Pages
+  - id: "T052"
+    phase_ref: "PHASE-012"
+    type: RED
+    status: completed
+    title: "RED - BorrowRequestListPage 测试"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T039"
+    target_files:
+      - "frontend/src/tests/BorrowRequestListPage.test.tsx"
+    allowed_file_kinds:
+      - test
+    covers:
+      scenarios:
+        - "SCN-009"
+      tests:
+        - "TEST-FE-004"
+      interfaces:
+        - "IFACE-005"
+    verification:
+      command: "cd frontend && npm test -- --run src/tests/BorrowRequestListPage.test.tsx"
+      expected: fail
+    tdd:
+      requires_red_task: null
+      requires_green_task: null
+      evidence_file: null
+    done_criteria:
+      - "BorrowRequestListPage 测试存在且可运行"
+      - "测试按预期失败"
+
+  - id: "T053"
+    phase_ref: "PHASE-012"
+    type: GREEN
+    status: completed
+    title: "GREEN - BorrowRequestListPage 实现"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T052"
+    target_files:
+      - "frontend/src/pages/borrow/BorrowRequestListPage.tsx"
+      - "frontend/src/api/borrowRequests.ts"
+    allowed_file_kinds:
+      - other
+    covers:
+      scenarios:
+        - "SCN-009"
+      tests: []
+      interfaces:
+        - "IFACE-005"
+    verification:
+      command: "cd frontend && npm test -- --run src/tests/BorrowRequestListPage.test.tsx"
+      expected: pass
+    tdd:
+      requires_red_task: "T052"
+      requires_green_task: null
+      evidence_file: ".myspec/tdd/T053.yaml"
+    done_criteria:
+      - "借用申请列表页面正确实现"
+      - "筛选和分页正确"
+      - "测试通过"
+
+  - id: "T054"
+    phase_ref: "PHASE-012"
+    type: RED
+    status: completed
+    title: "RED - BorrowRequestCreatePage 测试"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T053"
+    target_files:
+      - "frontend/src/tests/BorrowRequestCreatePage.test.tsx"
+    allowed_file_kinds:
+      - test
+    covers:
+      scenarios:
+        - "SCN-009"
+      tests:
+        - "TEST-108"
+        - "TEST-109"
+      interfaces:
+        - "IFACE-005"
+    verification:
+      command: "cd frontend && npm test -- --run src/tests/BorrowRequestCreatePage.test.tsx"
+      expected: fail
+    tdd:
+      requires_red_task: null
+      requires_green_task: null
+      evidence_file: null
+    done_criteria:
+      - "BorrowRequestCreatePage 测试存在且可运行"
+      - "测试按预期失败"
+
+  - id: "T055"
+    phase_ref: "PHASE-012"
+    type: GREEN
+    status: completed
+    title: "GREEN - BorrowRequestCreatePage 实现"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T054"
+    target_files:
+      - "frontend/src/pages/borrow/BorrowRequestCreatePage.tsx"
+    allowed_file_kinds:
+      - other
+    covers:
+      scenarios:
+        - "SCN-009"
+      tests:
+        - "TEST-108"
+        - "TEST-109"
+      interfaces:
+        - "IFACE-005"
+    verification:
+      command: "cd frontend && npm test -- --run src/tests/BorrowRequestCreatePage.test.tsx"
+      expected: pass
+    tdd:
+      requires_red_task: "T054"
+      requires_green_task: null
+      evidence_file: ".myspec/tdd/T055.yaml"
+    done_criteria:
+      - "新建借用申请页面正确实现"
+      - "表单校验正确"
+      - "测试通过"
+
+  - id: "T056"
+    phase_ref: "PHASE-012"
+    type: RED
+    status: completed
+    title: "RED - BorrowApprovalPage 测试"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T053"
+    target_files:
+      - "frontend/src/tests/BorrowApprovalPage.test.tsx"
+    allowed_file_kinds:
+      - test
+    covers:
+      scenarios:
+        - "SCN-010"
+        - "SCN-011"
+      tests:
+        - "TEST-FE-005"
+      interfaces:
+        - "IFACE-006"
+    verification:
+      command: "cd frontend && npm test -- --run src/tests/BorrowApprovalPage.test.tsx"
+      expected: fail
+    tdd:
+      requires_red_task: null
+      requires_green_task: null
+      evidence_file: null
+    done_criteria:
+      - "BorrowApprovalPage 测试存在且可运行"
+      - "测试按预期失败"
+
+  - id: "T057"
+    phase_ref: "PHASE-012"
+    type: GREEN
+    status: completed
+    title: "GREEN - BorrowApprovalPage 实现"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T056"
+    target_files:
+      - "frontend/src/pages/borrow/BorrowApprovalPage.tsx"
+    allowed_file_kinds:
+      - other
+    covers:
+      scenarios:
+        - "SCN-010"
+        - "SCN-011"
+      tests: []
+      interfaces:
+        - "IFACE-006"
+    verification:
+      command: "cd frontend && npm test -- --run src/tests/BorrowApprovalPage.test.tsx"
+      expected: pass
+    tdd:
+      requires_red_task: "T056"
+      requires_green_task: null
+      evidence_file: ".myspec/tdd/T057.yaml"
+    done_criteria:
+      - "审批页面正确实现"
+      - "通过/驳回功能正确"
+      - "测试通过"
+
+  - id: "T058"
+    phase_ref: "PHASE-012"
+    type: RED
+    status: completed
+    title: "RED - ReturnAcceptancePage 测试"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T053"
+    target_files:
+      - "frontend/src/tests/ReturnAcceptancePage.test.tsx"
+    allowed_file_kinds:
+      - test
+    covers:
+      scenarios:
+        - "SCN-014"
+        - "SCN-015"
+        - "SCN-016"
+      tests:
+        - "TEST-FE-006"
+      interfaces:
+        - "IFACE-007"
+    verification:
+      command: "cd frontend && npm test -- --run src/tests/ReturnAcceptancePage.test.tsx"
+      expected: fail
+    tdd:
+      requires_red_task: null
+      requires_green_task: null
+      evidence_file: null
+    done_criteria:
+      - "ReturnAcceptancePage 测试存在且可运行"
+      - "测试按预期失败"
+
+  - id: "T059"
+    phase_ref: "PHASE-012"
+    type: GREEN
+    status: completed
+    title: "GREEN - ReturnAcceptancePage 实现"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T058"
+    target_files:
+      - "frontend/src/pages/borrow/ReturnAcceptancePage.tsx"
+    allowed_file_kinds:
+      - other
+    covers:
+      scenarios:
+        - "SCN-014"
+        - "SCN-015"
+        - "SCN-016"
+      tests: []
+      interfaces:
+        - "IFACE-007"
+    verification:
+      command: "cd frontend && npm test -- --run src/tests/ReturnAcceptancePage.test.tsx"
+      expected: pass
+    tdd:
+      requires_red_task: "T058"
+      requires_green_task: null
+      evidence_file: ".myspec/tdd/T059.yaml"
+    done_criteria:
+      - "归还验收页面正确实现"
+      - "验收结果选择正确"
+      - "测试通过"
+
+  # Phase 13: Audit & Reports Pages
+  - id: "T060"
+    phase_ref: "PHASE-013"
+    type: RED
+    status: completed
+    title: "RED - AuditLogPage 测试"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T039"
+    target_files:
+      - "frontend/src/tests/AuditLogPage.test.tsx"
+    allowed_file_kinds:
+      - test
+    covers:
+      scenarios:
+        - "SCN-023"
+      tests:
+        - "TEST-FE-007"
+      interfaces:
+        - "IFACE-008"
+    verification:
+      command: "cd frontend && npm test -- --run src/tests/AuditLogPage.test.tsx"
+      expected: fail
+    tdd:
+      requires_red_task: null
+      requires_green_task: null
+      evidence_file: null
+    done_criteria:
+      - "AuditLogPage 测试存在且可运行"
+      - "测试按预期失败"
+
+  - id: "T061"
+    phase_ref: "PHASE-013"
+    type: GREEN
+    status: completed
+    title: "GREEN - AuditLogPage 实现"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T060"
+    target_files:
+      - "frontend/src/pages/audit/AuditLogPage.tsx"
+      - "frontend/src/api/auditLogs.ts"
+    allowed_file_kinds:
+      - other
+    covers:
+      scenarios:
+        - "SCN-023"
+      tests: []
+      interfaces:
+        - "IFACE-008"
+    verification:
+      command: "cd frontend && npm test -- --run src/tests/AuditLogPage.test.tsx"
+      expected: pass
+    tdd:
+      requires_red_task: "T060"
+      requires_green_task: null
+      evidence_file: ".myspec/tdd/T061.yaml"
+    done_criteria:
+      - "审计日志页面正确实现"
+      - "多条件筛选正确"
+      - "测试通过"
+
+  - id: "T062"
+    phase_ref: "PHASE-013"
+    type: RED
+    status: completed
+    title: "RED - AssetReportPage 测试"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T061"
+    target_files:
+      - "frontend/src/tests/AssetReportPage.test.tsx"
+    allowed_file_kinds:
+      - test
+    covers:
+      scenarios:
+        - "SCN-024"
+      tests:
+        - "TEST-FE-008"
+      interfaces:
+        - "IFACE-009"
+    verification:
+      command: "cd frontend && npm test -- --run src/tests/AssetReportPage.test.tsx"
+      expected: fail
+    tdd:
+      requires_red_task: null
+      requires_green_task: null
+      evidence_file: null
+    done_criteria:
+      - "AssetReportPage 测试存在且可运行"
+      - "测试按预期失败"
+
+  - id: "T063"
+    phase_ref: "PHASE-013"
+    type: GREEN
+    status: completed
+    title: "GREEN - AssetReportPage 实现"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T062"
+    target_files:
+      - "frontend/src/pages/reports/AssetReportPage.tsx"
+    allowed_file_kinds:
+      - other
+    covers:
+      scenarios:
+        - "SCN-024"
+      tests: []
+      interfaces:
+        - "IFACE-009"
+    verification:
+      command: "cd frontend && npm test -- --run src/tests/AssetReportPage.test.tsx"
+      expected: pass
+    tdd:
+      requires_red_task: "T062"
+      requires_green_task: null
+      evidence_file: ".myspec/tdd/T063.yaml"
+    done_criteria:
+      - "报表页面正确实现"
+      - "图表正确显示"
+      - "测试通过"
+
+  # Phase 14: User & Role Pages
+  - id: "T064"
+    phase_ref: "PHASE-014"
+    type: SETUP
+    status: completed
+    title: "UserListPage 用户列表页"
+    priority: P2
+    parallel: false
+    depends_on:
+      - "T039"
+    target_files:
+      - "frontend/src/pages/users/UserListPage.tsx"
+      - "frontend/src/api/users.ts"
+    allowed_file_kinds:
+      - other
+    covers:
+      scenarios: []
+      tests: []
+      interfaces: []
+    verification:
+      command: "cd frontend && npm run build"
+      expected: pass
+    tdd:
+      requires_red_task: null
+      requires_green_task: null
+      evidence_file: null
+    done_criteria:
+      - "用户列表页面正确实现"
+      - "可正常构建"
+
+  - id: "T065"
+    phase_ref: "PHASE-014"
+    type: SETUP
+    status: completed
+    title: "RoleListPage 角色列表页"
+    priority: P2
+    parallel: false
+    depends_on:
+      - "T039"
+    target_files:
+      - "frontend/src/pages/roles/RoleListPage.tsx"
+      - "frontend/src/api/roles.ts"
+    allowed_file_kinds:
+      - other
+    covers:
+      scenarios: []
+      tests: []
+      interfaces: []
+    verification:
+      command: "cd frontend && npm run build"
+      expected: pass
+    tdd:
+      requires_red_task: null
+      requires_green_task: null
+      evidence_file: null
+    done_criteria:
+      - "角色列表页面正确实现"
+      - "可正常构建"
+
+  # Phase 15: Frontend Verification
+  - id: "T066"
+    phase_ref: "PHASE-015"
+    type: VERIFY
+    status: completed
+    title: "npm install && npm run build"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T043"
+      - "T051"
+      - "T055"
+      - "T057"
+      - "T059"
+      - "T061"
+      - "T063"
+      - "T064"
+      - "T065"
+    target_files: []
+    allowed_file_kinds: []
+    covers:
+      scenarios: []
+      tests: []
+      interfaces: []
+    verification:
+      command: "cd frontend && npm run build"
+      expected: pass
+    tdd:
+      requires_red_task: null
+      requires_green_task: null
+      evidence_file: null
+    done_criteria:
+      - "npm install 成功"
+      - "npm run build 成功"
+      - "无编译错误"
+
+  - id: "T067"
+    phase_ref: "PHASE-015"
+    type: VERIFY
+    status: completed
+    title: "npm test"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T066"
+    target_files: []
+    allowed_file_kinds: []
+    covers:
+      scenarios: []
+      tests: []
+      interfaces: []
+    verification:
+      command: "cd frontend && npm test -- --run"
+      expected: pass
+    tdd:
+      requires_red_task: null
+      requires_green_task: null
+      evidence_file: null
+    done_criteria:
+      - "测试框架正常运行"
+      - "测试结果可输出"
+
+  # Phase 16: Integration
+  - id: "T068"
+    phase_ref: "PHASE-016"
+    type: VERIFY
+    status: completed
+    title: "前端登录调用后端 /api/v1/auth/login"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T041"
+      - "T066"
+    target_files: []
+    allowed_file_kinds: []
+    covers:
+      scenarios:
+        - "SCN-001"
+      tests: []
+      interfaces:
+        - "IFACE-001"
+    verification:
+      command: "curl -X POST http://localhost:8000/api/v1/auth/login -H \"Content-Type: application/json\" -d '{\"username\":\"test\",\"password\":\"test\"}'"
+      expected: pass
+    tdd:
+      requires_red_task: null
+      requires_green_task: null
+      evidence_file: ".myspec/tdd/T068.yaml"
+    done_criteria:
+      - "登录 API 正常调用"
+      - "Token 正确返回"
+
+  - id: "T069"
+    phase_ref: "PHASE-016"
+    type: VERIFY
+    status: completed
+    title: "资产列表调用 /api/v1/assets"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T045"
+      - "T066"
+    target_files: []
+    allowed_file_kinds: []
+    covers:
+      scenarios:
+        - "SCN-005"
+      tests: []
+      interfaces:
+        - "IFACE-002"
+    verification:
+      command: "curl -X GET http://localhost:8000/api/v1/assets/ -H \"Authorization: Bearer <token>\""
+      expected: pass
+    tdd:
+      requires_red_task: null
+      requires_green_task: null
+      evidence_file: ".myspec/tdd/T069.yaml"
+    done_criteria:
+      - "资产列表 API 正常调用"
+      - "数据正确显示"
+
+  - id: "T070"
+    phase_ref: "PHASE-016"
+    type: VERIFY
+    status: completed
+    title: "借用申请调用 /api/v1/borrow-requests"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T055"
+      - "T066"
+    target_files: []
+    allowed_file_kinds: []
+    covers:
+      scenarios:
+        - "SCN-009"
+      tests: []
+      interfaces:
+        - "IFACE-005"
+    verification:
+      command: "curl -X POST http://localhost:8000/api/v1/borrow-requests/ -H \"Authorization: Bearer <token>\" -H \"Content-Type: application/json\" -d '{\"asset_id\":\"1\",\"reason\":\"test\",\"expected_return_date\":\"2026-06-10\"}'"
+      expected: pass
+    tdd:
+      requires_red_task: null
+      requires_green_task: null
+      evidence_file: ".myspec/tdd/T070.yaml"
+    done_criteria:
+      - "借用申请 API 正常调用"
+      - "申请创建成功"
+
+  - id: "T071"
+    phase_ref: "PHASE-016"
+    type: VERIFY
+    status: completed
+    title: "审批页面调用 API"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T057"
+      - "T066"
+    target_files: []
+    allowed_file_kinds: []
+    covers:
+      scenarios:
+        - "SCN-010"
+        - "SCN-011"
+      tests: []
+      interfaces:
+        - "IFACE-006"
+    verification:
+      command: "curl -X GET http://localhost:8000/api/v1/approvals/pending -H \"Authorization: Bearer <token>\""
+      expected: pass
+    tdd:
+      requires_red_task: null
+      requires_green_task: null
+      evidence_file: ".myspec/tdd/T071.yaml"
+    done_criteria:
+      - "审批 API 正常调用"
+      - "审批操作成功"
+
+  - id: "T072"
+    phase_ref: "PHASE-016"
+    type: VERIFY
+    status: completed
+    title: "归还页面调用 API"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T059"
+      - "T066"
+    target_files: []
+    allowed_file_kinds: []
+    covers:
+      scenarios:
+        - "SCN-014"
+        - "SCN-015"
+        - "SCN-016"
+      tests: []
+      interfaces:
+        - "IFACE-007"
+    verification:
+      command: "curl -X GET http://localhost:8000/api/v1/returns/pending -H \"Authorization: Bearer <token>\""
+      expected: pass
+    tdd:
+      requires_red_task: null
+      requires_green_task: null
+      evidence_file: ".myspec/tdd/T072.yaml"
+    done_criteria:
+      - "归还 API 正常调用"
+      - "验收操作成功"
+
+  - id: "T073"
+    phase_ref: "PHASE-016"
+    type: VERIFY
+    status: completed
+    title: "报表页面调用 /api/v1/reports/dashboard"
+    priority: P1
+    parallel: false
+    depends_on:
+      - "T063"
+      - "T066"
+    target_files: []
+    allowed_file_kinds: []
+    covers:
+      scenarios:
+        - "SCN-024"
+      tests: []
+      interfaces:
+        - "IFACE-009"
+    verification:
+      command: "curl -X GET http://localhost:8000/api/v1/reports/dashboard -H \"Authorization: Bearer <token>\""
+      expected: pass
+    tdd:
+      requires_red_task: null
+      requires_green_task: null
+      evidence_file: ".myspec/tdd/T073.yaml"
+    done_criteria:
+      - "报表 API 正常调用"
+      - "统计数据正确显示"
+
+dependency_graph:
+  edges:
+    # Phase 1 dependencies
+    - from: "T001"
+      to: "T002"
+    - from: "T001"
+      to: "T003"
+    - from: "T002"
+      to: "T005"
+    - from: "T003"
+      to: "T004"
+    - from: "T003"
+      to: "T005"
+    - from: "T005"
+      to: "T006"
+    - from: "T006"
+      to: "T007"
+    # Phase 2 dependencies
+    - from: "T007"
+      to: "T008"
+    - from: "T008"
+      to: "T009"
+    - from: "T009"
+      to: "T010"
+    - from: "T009"
+      to: "T011"
+    - from: "T011"
+      to: "T012"
+    - from: "T012"
+      to: "T013"
+    - from: "T012"
+      to: "T014"
+    - from: "T014"
+      to: "T015"
+    # Phase 3 dependencies
+    - from: "T007"
+      to: "T016"
+    - from: "T016"
+      to: "T017"
+    - from: "T007"
+      to: "T018"
+    - from: "T018"
+      to: "T019"
+    # Phase 4 dependencies
+    - from: "T017"
+      to: "T020"
+    - from: "T020"
+      to: "T021"
+    # Phase 5 dependencies
+    - from: "T017"
+      to: "T022"
+    - from: "T022"
+      to: "T023"
+    # Phase 6 dependencies
+    - from: "T023"
+      to: "T024"
+    - from: "T024"
+      to: "T025"
+    - from: "T025"
+      to: "T026"
+    - from: "T026"
+      to: "T027"
+    # Phase 7 dependencies
+    - from: "T027"
+      to: "T028"
+    - from: "T028"
+      to: "T029"
+    # Phase 8 dependencies
+    - from: "T015"
+      to: "T030"
+    - from: "T030"
+      to: "T031"
+    - from: "T031"
+      to: "T032"
+    - from: "T032"
+      to: "T033"
+    # Phase 9 dependencies
+    - from: "T034"
+      to: "T035"
+    - from: "T034"
+      to: "T038"
+    - from: "T035"
+      to: "T036"
+    - from: "T035"
+      to: "T037"
+    - from: "T037"
+      to: "T039"
+    # Phase 10 dependencies
+    - from: "T038"
+      to: "T040"
+    - from: "T040"
+      to: "T041"
+    - from: "T041"
+      to: "T042"
+    - from: "T042"
+      to: "T043"
+    # Phase 11 dependencies
+    - from: "T039"
+      to: "T044"
+    - from: "T044"
+      to: "T045"
+    - from: "T045"
+      to: "T046"
+    - from: "T046"
+      to: "T047"
+    - from: "T045"
+      to: "T048"
+    - from: "T048"
+      to: "T049"
+    - from: "T045"
+      to: "T050"
+    - from: "T050"
+      to: "T051"
+    # Phase 12 dependencies
+    - from: "T039"
+      to: "T052"
+    - from: "T052"
+      to: "T053"
+    - from: "T053"
+      to: "T054"
+    - from: "T054"
+      to: "T055"
+    - from: "T053"
+      to: "T056"
+    - from: "T056"
+      to: "T057"
+    - from: "T053"
+      to: "T058"
+    - from: "T058"
+      to: "T059"
+    # Phase 13 dependencies
+    - from: "T039"
+      to: "T060"
+    - from: "T060"
+      to: "T061"
+    - from: "T061"
+      to: "T062"
+    - from: "T062"
+      to: "T063"
+    # Phase 14 dependencies
+    - from: "T039"
+      to: "T064"
+    - from: "T039"
+      to: "T065"
+    # Phase 15 dependencies
+    - from: "T043"
+      to: "T066"
+    - from: "T051"
+      to: "T066"
+    - from: "T055"
+      to: "T066"
+    - from: "T057"
+      to: "T066"
+    - from: "T059"
+      to: "T066"
+    - from: "T061"
+      to: "T066"
+    - from: "T063"
+      to: "T066"
+    - from: "T064"
+      to: "T066"
+    - from: "T065"
+      to: "T066"
+    - from: "T066"
+      to: "T067"
+    # Phase 16 dependencies
+    - from: "T041"
+      to: "T068"
+    - from: "T066"
+      to: "T068"
+    - from: "T045"
+      to: "T069"
+    - from: "T066"
+      to: "T069"
+    - from: "T055"
+      to: "T070"
+    - from: "T066"
+      to: "T070"
+    - from: "T057"
+      to: "T071"
+    - from: "T066"
+      to: "T071"
+    - from: "T059"
+      to: "T072"
+    - from: "T066"
+      to: "T072"
+    - from: "T063"
+      to: "T073"
+    - from: "T066"
+      to: "T073"

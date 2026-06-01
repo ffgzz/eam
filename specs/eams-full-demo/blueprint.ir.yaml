@@ -1,0 +1,1174 @@
+ir_version: "1.0"
+artifact_type: blueprint
+feature:
+  id: "eams-full-demo"
+  branch: "eams-full-demo"
+  title: "企业级资产管理系统"
+  summary: "统一管理企业硬件资产、软件资产，云资源、办公设备，生产设备的全生命周期管理系统，具备 EAM 和 ITAM 能力"
+  source_files:
+    - "specs/eams-full-demo/blueprint.md"
+plan_ref:
+  path: "specs/eams-full-demo/plan.ir.yaml"
+  feature_id: "eams-full-demo"
+project_structure:
+  root: "."
+  directories:
+    - path: "backend/app"
+      purpose: "FastAPI application code"
+    - path: "backend/app/api/v1/endpoints"
+      purpose: "API endpoint handlers"
+    - path: "backend/app/application/services"
+      purpose: "Business logic services"
+    - path: "backend/app/domain/entities"
+      purpose: "Domain entity definitions"
+    - path: "backend/app/infrastructure/database"
+      purpose: "Database configuration and session"
+    - path: "backend/app/infrastructure/repositories"
+      purpose: "Data access repositories"
+    - path: "backend/tests/unit"
+      purpose: "Unit tests"
+    - path: "backend/tests/integration"
+      purpose: "Integration tests"
+    - path: "backend/alembic"
+      purpose: "Database migration scripts"
+    - path: "frontend/src"
+      purpose: "React frontend source"
+    - path: "frontend/src/api"
+      purpose: "API client functions"
+    - path: "frontend/src/components"
+      purpose: "Reusable UI components"
+    - path: "frontend/src/pages"
+      purpose: "Page components"
+    - path: "frontend/src/types"
+      purpose: "TypeScript type definitions"
+    - path: "frontend/src/store"
+      purpose: "State management"
+    - path: "frontend/src/tests"
+      purpose: "Frontend tests"
+files:
+  # Backend Files
+  - id: "FILE-001"
+    path: "backend/requirements.txt"
+    kind: config
+    module_ref: "backend"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-002"
+    path: "backend/app/main.py"
+    kind: other
+    module_ref: "backend.app.main"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-003"
+    path: "backend/app/domain/entities/__init__.py"
+    kind: model
+    module_ref: "backend.app.domain.entities"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-004"
+    path: "backend/app/domain/entities/user.py"
+    kind: model
+    module_ref: "backend.app.domain.entities.user"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-005"
+    path: "backend/app/domain/entities/asset.py"
+    kind: model
+    module_ref: "backend.app.domain.entities.asset"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-006"
+    path: "backend/app/domain/entities/borrow_request.py"
+    kind: model
+    module_ref: "backend.app.domain.entities.borrow_request"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-007"
+    path: "backend/app/domain/entities/approval_record.py"
+    kind: model
+    module_ref: "backend.app.domain.entities.approval_record"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-008"
+    path: "backend/app/domain/entities/audit_log.py"
+    kind: model
+    module_ref: "backend.app.domain.entities.audit_log"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-009"
+    path: "backend/app/domain/entities/department.py"
+    kind: model
+    module_ref: "backend.app.domain.entities.department"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-010"
+    path: "backend/app/domain/entities/enums.py"
+    kind: model
+    module_ref: "backend.app.domain.entities.enums"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-011"
+    path: "backend/app/domain/state_machine.py"
+    kind: model
+    module_ref: "backend.app.domain.state_machine"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-012"
+    path: "backend/app/common/errors.py"
+    kind: other
+    module_ref: "backend.app.common.errors"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-013"
+    path: "backend/app/common/security.py"
+    kind: other
+    module_ref: "backend.app.common.security"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-014"
+    path: "backend/app/infrastructure/database/base.py"
+    kind: other
+    module_ref: "backend.app.infrastructure.database.base"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-015"
+    path: "backend/app/infrastructure/database/session.py"
+    kind: other
+    module_ref: "backend.app.infrastructure.database.session"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-016"
+    path: "backend/app/infrastructure/repositories/base.py"
+    kind: repository
+    module_ref: "backend.app.infrastructure.repositories.base"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-017"
+    path: "backend/app/api/deps.py"
+    kind: other
+    module_ref: "backend.app.api.deps"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-018"
+    path: "backend/app/api/v1/router.py"
+    kind: other
+    module_ref: "backend.app.api.v1.router"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-019"
+    path: "backend/app/api/v1/endpoints/auth.py"
+    kind: api
+    module_ref: "backend.app.api.v1.endpoints.auth"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-020"
+    path: "backend/app/api/v1/endpoints/users.py"
+    kind: api
+    module_ref: "backend.app.api.v1.endpoints.users"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-021"
+    path: "backend/app/api/v1/endpoints/departments.py"
+    kind: api
+    module_ref: "backend.app.api.v1.endpoints.departments"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-022"
+    path: "backend/app/api/v1/endpoints/assets.py"
+    kind: api
+    module_ref: "backend.app.api.v1.endpoints.assets"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-023"
+    path: "backend/app/api/v1/endpoints/borrow_requests.py"
+    kind: api
+    module_ref: "backend.app.api.v1.endpoints.borrow_requests"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-024"
+    path: "backend/app/api/v1/endpoints/approvals.py"
+    kind: api
+    module_ref: "backend.app.api.v1.endpoints.approvals"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-025"
+    path: "backend/app/api/v1/endpoints/returns.py"
+    kind: api
+    module_ref: "backend.app.api.v1.endpoints.returns"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-026"
+    path: "backend/app/api/v1/endpoints/audit_logs.py"
+    kind: api
+    module_ref: "backend.app.api.v1.endpoints.audit_logs"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-027"
+    path: "backend/app/api/v1/endpoints/reports.py"
+    kind: api
+    module_ref: "backend.app.api.v1.endpoints.reports"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-028"
+    path: "backend/app/application/services/asset_service.py"
+    kind: service
+    module_ref: "backend.app.application.services.asset_service"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-029"
+    path: "backend/app/application/services/borrow_request_service.py"
+    kind: service
+    module_ref: "backend.app.application.services.borrow_request_service"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-030"
+    path: "backend/app/application/services/audit_service.py"
+    kind: service
+    module_ref: "backend.app.application.services.audit_service"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-031"
+    path: "backend/tests/conftest.py"
+    kind: test
+    module_ref: "backend.tests.conftest"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-032"
+    path: "backend/tests/unit/test_state_machine.py"
+    kind: test
+    module_ref: "backend.tests.unit.test_state_machine"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-033"
+    path: "backend/tests/integration/test_auth.py"
+    kind: test
+    module_ref: "backend.tests.integration.test_auth"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-034"
+    path: "backend/tests/integration/test_assets.py"
+    kind: test
+    module_ref: "backend.tests.integration.test_assets"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-035"
+    path: "backend/tests/integration/test_borrow_requests.py"
+    kind: test
+    module_ref: "backend.tests.integration.test_borrow_requests"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-036"
+    path: "backend/tests/integration/test_returns.py"
+    kind: test
+    module_ref: "backend.tests.integration.test_returns"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-037"
+    path: "backend/tests/integration/test_audit_logs.py"
+    kind: test
+    module_ref: "backend.tests.integration.test_audit_logs"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  # Frontend Files
+  - id: "FILE-101"
+    path: "frontend/package.json"
+    kind: config
+    module_ref: "frontend"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-102"
+    path: "frontend/index.html"
+    kind: config
+    module_ref: "frontend"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-103"
+    path: "frontend/vite.config.ts"
+    kind: config
+    module_ref: "frontend"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-104"
+    path: "frontend/tsconfig.json"
+    kind: config
+    module_ref: "frontend"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-105"
+    path: "frontend/src/main.tsx"
+    kind: other
+    module_ref: "frontend"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-106"
+    path: "frontend/src/App.tsx"
+    kind: other
+    module_ref: "frontend"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-107"
+    path: "frontend/src/router/index.tsx"
+    kind: other
+    module_ref: "frontend.router"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-108"
+    path: "frontend/src/layouts/AppLayout.tsx"
+    kind: other
+    module_ref: "frontend.layouts"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-109"
+    path: "frontend/src/layouts/AuthLayout.tsx"
+    kind: other
+    module_ref: "frontend.layouts"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-110"
+    path: "frontend/src/components/PageHeader.tsx"
+    kind: other
+    module_ref: "frontend.components"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-111"
+    path: "frontend/src/components/StatusTag.tsx"
+    kind: other
+    module_ref: "frontend.components"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-112"
+    path: "frontend/src/components/PermissionGuard.tsx"
+    kind: other
+    module_ref: "frontend.components"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-113"
+    path: "frontend/src/components/SearchTable.tsx"
+    kind: other
+    module_ref: "frontend.components"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-114"
+    path: "frontend/src/pages/LoginPage.tsx"
+    kind: other
+    module_ref: "frontend.pages"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-115"
+    path: "frontend/src/pages/DashboardPage.tsx"
+    kind: other
+    module_ref: "frontend.pages"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-116"
+    path: "frontend/src/pages/assets/AssetListPage.tsx"
+    kind: other
+    module_ref: "frontend.pages.assets"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-117"
+    path: "frontend/src/pages/assets/AssetDetailPage.tsx"
+    kind: other
+    module_ref: "frontend.pages.assets"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-118"
+    path: "frontend/src/pages/assets/AssetCreatePage.tsx"
+    kind: other
+    module_ref: "frontend.pages.assets"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-119"
+    path: "frontend/src/pages/assets/AssetCheckinPage.tsx"
+    kind: other
+    module_ref: "frontend.pages.assets"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-120"
+    path: "frontend/src/pages/borrow/BorrowRequestListPage.tsx"
+    kind: other
+    module_ref: "frontend.pages.borrow"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-121"
+    path: "frontend/src/pages/borrow/BorrowRequestCreatePage.tsx"
+    kind: other
+    module_ref: "frontend.pages.borrow"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-122"
+    path: "frontend/src/pages/borrow/BorrowApprovalPage.tsx"
+    kind: other
+    module_ref: "frontend.pages.borrow"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-123"
+    path: "frontend/src/pages/borrow/ReturnAcceptancePage.tsx"
+    kind: other
+    module_ref: "frontend.pages.borrow"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-124"
+    path: "frontend/src/pages/audit/AuditLogPage.tsx"
+    kind: other
+    module_ref: "frontend.pages.audit"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-125"
+    path: "frontend/src/pages/reports/AssetReportPage.tsx"
+    kind: other
+    module_ref: "frontend.pages.reports"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-126"
+    path: "frontend/src/pages/users/UserListPage.tsx"
+    kind: other
+    module_ref: "frontend.pages.users"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-127"
+    path: "frontend/src/pages/roles/RoleListPage.tsx"
+    kind: other
+    module_ref: "frontend.pages.roles"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-128"
+    path: "frontend/src/api/axios.ts"
+    kind: other
+    module_ref: "frontend.api"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-129"
+    path: "frontend/src/api/auth.ts"
+    kind: other
+    module_ref: "frontend.api"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-130"
+    path: "frontend/src/api/assets.ts"
+    kind: other
+    module_ref: "frontend.api"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-131"
+    path: "frontend/src/api/borrowRequests.ts"
+    kind: other
+    module_ref: "frontend.api"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-132"
+    path: "frontend/src/api/auditLogs.ts"
+    kind: other
+    module_ref: "frontend.api"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-133"
+    path: "frontend/src/api/reports.ts"
+    kind: other
+    module_ref: "frontend.api"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-134"
+    path: "frontend/src/api/users.ts"
+    kind: other
+    module_ref: "frontend.api"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-135"
+    path: "frontend/src/api/roles.ts"
+    kind: other
+    module_ref: "frontend.api"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-136"
+    path: "frontend/src/types/user.ts"
+    kind: dto
+    module_ref: "frontend.types"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-137"
+    path: "frontend/src/types/asset.ts"
+    kind: dto
+    module_ref: "frontend.types"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-138"
+    path: "frontend/src/types/borrowRequest.ts"
+    kind: dto
+    module_ref: "frontend.types"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-139"
+    path: "frontend/src/types/role.ts"
+    kind: dto
+    module_ref: "frontend.types"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-140"
+    path: "frontend/src/types/auditLog.ts"
+    kind: dto
+    module_ref: "frontend.types"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-141"
+    path: "frontend/src/store/authStore.ts"
+    kind: other
+    module_ref: "frontend.store"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-142"
+    path: "frontend/src/utils/permissions.ts"
+    kind: other
+    module_ref: "frontend.utils"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-143"
+    path: "frontend/src/utils/format.ts"
+    kind: other
+    module_ref: "frontend.utils"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-144"
+    path: "frontend/src/tests/setup.ts"
+    kind: test
+    module_ref: "frontend.tests"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-145"
+    path: "frontend/src/tests/LoginPage.test.tsx"
+    kind: test
+    module_ref: "frontend.tests"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-146"
+    path: "frontend/src/tests/DashboardPage.test.tsx"
+    kind: test
+    module_ref: "frontend.tests"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-147"
+    path: "frontend/src/tests/AssetListPage.test.tsx"
+    kind: test
+    module_ref: "frontend.tests"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+  - id: "FILE-148"
+    path: "frontend/src/tests/BorrowRequestCreatePage.test.tsx"
+    kind: test
+    module_ref: "frontend.tests"
+    generated: true
+    should_exist: true
+    allowed_to_implement_logic: false
+interfaces:
+  - id: "IFACE-001"
+    name: "login"
+    file_ref: "FILE-019"
+    module_ref: "backend.app.api.v1.endpoints.auth"
+    kind: endpoint
+    inputs:
+      - name: "credentials"
+        type: "UserLogin"
+    output:
+      type: "Token"
+    api_refs:
+      - "API-001"
+    status: stub
+  - id: "IFACE-002"
+    name: "list_assets"
+    file_ref: "FILE-022"
+    module_ref: "backend.app.api.v1.endpoints.assets"
+    kind: endpoint
+    inputs:
+      - name: "query"
+        type: "AssetListQuery"
+    output:
+      type: "AssetListResponse"
+    api_refs:
+      - "API-002"
+    status: stub
+  - id: "IFACE-003"
+    name: "create_asset"
+    file_ref: "FILE-022"
+    module_ref: "backend.app.api.v1.endpoints.assets"
+    kind: endpoint
+    inputs:
+      - name: "asset_data"
+        type: "AssetCreate"
+    output:
+      type: "Asset"
+    api_refs:
+      - "API-003"
+    status: stub
+  - id: "IFACE-004"
+    name: "stock_in_asset"
+    file_ref: "FILE-022"
+    module_ref: "backend.app.api.v1.endpoints.assets"
+    kind: endpoint
+    inputs:
+      - name: "asset_id"
+        type: "str"
+      - name: "stock_in_data"
+        type: "AssetStockIn"
+    output:
+      type: "Asset"
+    api_refs:
+      - "API-004"
+    status: stub
+  - id: "IFACE-005"
+    name: "create_borrow_request"
+    file_ref: "FILE-023"
+    module_ref: "backend.app.api.v1.endpoints.borrow_requests"
+    kind: endpoint
+    inputs:
+      - name: "request_data"
+        type: "BorrowRequestCreate"
+    output:
+      type: "BorrowRequest"
+    api_refs:
+      - "API-005"
+    status: stub
+  - id: "IFACE-006"
+    name: "approve_borrow_request"
+    file_ref: "FILE-024"
+    module_ref: "backend.app.api.v1.endpoints.approvals"
+    kind: endpoint
+    inputs:
+      - name: "approval_data"
+        type: "BorrowRequestApproval"
+    output:
+      type: "BorrowRequest"
+    api_refs:
+      - "API-006"
+    status: stub
+  - id: "IFACE-007"
+    name: "accept_return"
+    file_ref: "FILE-025"
+    module_ref: "backend.app.api.v1.endpoints.returns"
+    kind: endpoint
+    inputs:
+      - name: "acceptance"
+        type: "ReturnAcceptanceRequest"
+    output:
+      type: "BorrowRequest"
+    api_refs:
+      - "API-007"
+    status: stub
+  - id: "IFACE-008"
+    name: "list_audit_logs"
+    file_ref: "FILE-026"
+    module_ref: "backend.app.api.v1.endpoints.audit_logs"
+    kind: endpoint
+    inputs:
+      - name: "query"
+        type: "AuditLogQuery"
+    output:
+      type: "AuditLogListResponse"
+    api_refs:
+      - "API-008"
+    status: stub
+  - id: "IFACE-009"
+    name: "get_dashboard_stats"
+    file_ref: "FILE-027"
+    module_ref: "backend.app.api.v1.endpoints.reports"
+    kind: endpoint
+    inputs: []
+    output:
+      type: "DashboardStats"
+    api_refs:
+      - "API-009"
+    status: stub
+dtos:
+  - id: "DTO-001"
+    name: "User"
+    fields:
+      - name: "id"
+        type: "str"
+        required: true
+      - name: "username"
+        type: "str"
+        required: true
+      - name: "display_name"
+        type: "str"
+        required: true
+      - name: "roles"
+        type: "List[str]"
+        required: true
+  - id: "DTO-002"
+    name: "Asset"
+    fields:
+      - name: "asset_tag"
+        type: "str"
+        required: true
+      - name: "asset_type"
+        type: "AssetType"
+        required: true
+      - name: "status"
+        type: "AssetStatus"
+        required: true
+      - name: "brand"
+        type: "str"
+        required: false
+      - name: "model"
+        type: "str"
+        required: false
+  - id: "DTO-003"
+    name: "BorrowRequest"
+    fields:
+      - name: "id"
+        type: "str"
+        required: true
+      - name: "applicant_id"
+        type: "str"
+        required: true
+      - name: "asset_id"
+        type: "str"
+        required: true
+      - name: "status"
+        type: "BorrowRequestStatus"
+        required: true
+      - name: "reason"
+        type: "str"
+        required: true
+      - name: "expected_return_date"
+        type: "date"
+        required: true
+  - id: "DTO-004"
+    name: "AuditLog"
+    fields:
+      - name: "id"
+        type: "str"
+        required: true
+      - name: "operator_id"
+        type: "str"
+        required: true
+      - name: "action"
+        type: "str"
+        required: true
+      - name: "object_type"
+        type: "str"
+        required: true
+      - name: "object_id"
+        type: "str"
+        required: true
+      - name: "timestamp"
+        type: "datetime"
+        required: true
+test_skeletons:
+  # Backend Unit Tests
+  - id: "TEST-001"
+    file_ref: "FILE-032"
+    function_name: "test_in_stock_can_borrow"
+    covers:
+      scenarios:
+        - "SCN-009"
+      apis: []
+    expected_initial_state: red
+    command: "cd backend && pytest tests/unit/test_state_machine.py::TestAssetStateMachine::test_in_stock_can_borrow -v"
+  - id: "TEST-002"
+    file_ref: "FILE-032"
+    function_name: "test_disposed_is_terminal"
+    covers:
+      scenarios:
+        - "SCN-009"
+      apis: []
+    expected_initial_state: red
+    command: "cd backend && pytest tests/unit/test_state_machine.py::TestAssetStateMachine::test_disposed_is_terminal -v"
+  # Backend Integration Tests
+  - id: "TEST-003"
+    file_ref: "FILE-033"
+    function_name: "test_login_success"
+    covers:
+      scenarios:
+        - "SCN-001"
+      apis:
+        - "API-001"
+    expected_initial_state: red
+    command: "cd backend && pytest tests/integration/test_auth.py::TestAuthEndpoints::test_login_success -v"
+  - id: "TEST-004"
+    file_ref: "FILE-033"
+    function_name: "test_login_invalid_credentials"
+    covers:
+      scenarios:
+        - "SCN-002"
+      apis:
+        - "API-001"
+    expected_initial_state: red
+    command: "cd backend && pytest tests/integration/test_auth.py::TestAuthEndpoints::test_login_invalid_credentials -v"
+  - id: "TEST-005"
+    file_ref: "FILE-033"
+    function_name: "test_auditor_cannot_create_asset"
+    covers:
+      scenarios:
+        - "SCN-003"
+      apis:
+        - "API-003"
+    expected_initial_state: red
+    command: "cd backend && pytest tests/integration/test_auth.py::TestRBACAuthorization::test_auditor_cannot_create_asset -v"
+  - id: "TEST-006"
+    file_ref: "FILE-034"
+    function_name: "test_list_assets_with_pagination"
+    covers:
+      scenarios:
+        - "SCN-005"
+      apis:
+        - "API-002"
+    expected_initial_state: red
+    command: "cd backend && pytest tests/integration/test_assets.py::TestAssetEndpoints::test_list_assets_with_pagination -v"
+  - id: "TEST-007"
+    file_ref: "FILE-034"
+    function_name: "test_create_asset_generates_unique_tag"
+    covers:
+      scenarios:
+        - "SCN-004"
+      apis:
+        - "API-003"
+    expected_initial_state: red
+    command: "cd backend && pytest tests/integration/test_assets.py::TestAssetCreation::test_create_asset_generates_unique_tag -v"
+  - id: "TEST-008"
+    file_ref: "FILE-034"
+    function_name: "test_stock_in_acceptance_pass"
+    covers:
+      scenarios:
+        - "SCN-007"
+      apis:
+        - "API-004"
+    expected_initial_state: red
+    command: "cd backend && pytest tests/integration/test_assets.py::TestAssetStockIn::test_stock_in_acceptance_pass -v"
+  - id: "TEST-009"
+    file_ref: "FILE-035"
+    function_name: "test_create_borrow_request"
+    covers:
+      scenarios:
+        - "SCN-009"
+      apis:
+        - "API-005"
+    expected_initial_state: red
+    command: "cd backend && pytest tests/integration/test_borrow_requests.py::TestBorrowRequestCreation::test_create_borrow_request -v"
+  - id: "TEST-010"
+    file_ref: "FILE-035"
+    function_name: "test_dept_manager_approval"
+    covers:
+      scenarios:
+        - "SCN-010"
+      apis:
+        - "API-006"
+    expected_initial_state: red
+    command: "cd backend && pytest tests/integration/test_borrow_requests.py::TestBorrowRequestApproval::test_dept_manager_approval -v"
+  - id: "TEST-011"
+    file_ref: "FILE-035"
+    function_name: "test_asset_admin_approval"
+    covers:
+      scenarios:
+        - "SCN-011"
+      apis:
+        - "API-006"
+    expected_initial_state: red
+    command: "cd backend && pytest tests/integration/test_borrow_requests.py::TestBorrowRequestApproval::test_asset_admin_approval -v"
+  - id: "TEST-012"
+    file_ref: "FILE-035"
+    function_name: "test_sod_violation_applicant_approval"
+    covers:
+      scenarios:
+        - "SCN-012"
+      apis:
+        - "API-006"
+    expected_initial_state: red
+    command: "cd backend && pytest tests/integration/test_borrow_requests.py::TestBorrowRequestApproval::test_sod_violation_applicant_approval -v"
+  - id: "TEST-013"
+    file_ref: "FILE-036"
+    function_name: "test_normal_return"
+    covers:
+      scenarios:
+        - "SCN-014"
+      apis:
+        - "API-007"
+    expected_initial_state: red
+    command: "cd backend && pytest tests/integration/test_returns.py::TestReturnAcceptance::test_normal_return -v"
+  - id: "TEST-014"
+    file_ref: "FILE-036"
+    function_name: "test_damaged_return"
+    covers:
+      scenarios:
+        - "SCN-015"
+      apis:
+        - "API-007"
+    expected_initial_state: red
+    command: "cd backend && pytest tests/integration/test_returns.py::TestReturnAcceptance::test_damaged_return -v"
+  - id: "TEST-015"
+    file_ref: "FILE-036"
+    function_name: "test_missing_return"
+    covers:
+      scenarios:
+        - "SCN-016"
+      apis:
+        - "API-007"
+    expected_initial_state: red
+    command: "cd backend && pytest tests/integration/test_returns.py::TestReturnAcceptance::test_missing_return -v"
+  - id: "TEST-016"
+    file_ref: "FILE-037"
+    function_name: "test_query_audit_logs_by_operator"
+    covers:
+      scenarios:
+        - "SCN-023"
+      apis:
+        - "API-008"
+    expected_initial_state: red
+    command: "cd backend && pytest tests/integration/test_audit_logs.py::TestAuditLogEndpoints::test_query_audit_logs_by_operator -v"
+  # Frontend Tests
+  - id: "TEST-101"
+    file_ref: "FILE-145"
+    function_name: "renders login form with username and password fields"
+    covers:
+      scenarios:
+        - "SCN-001"
+      apis:
+        - "API-001"
+    expected_initial_state: red
+    command: "cd frontend && npm test -- --run src/tests/LoginPage.test.tsx"
+  - id: "TEST-102"
+    file_ref: "FILE-145"
+    function_name: "shows validation error when submitting empty form"
+    covers:
+      scenarios:
+        - "SCN-001"
+      apis:
+        - "API-001"
+    expected_initial_state: red
+    command: "cd frontend && npm test -- --run src/tests/LoginPage.test.tsx"
+  - id: "TEST-103"
+    file_ref: "FILE-145"
+    function_name: "calls login API when submitting valid credentials"
+    covers:
+      scenarios:
+        - "SCN-001"
+      apis:
+        - "API-001"
+    expected_initial_state: red
+    command: "cd frontend && npm test -- --run src/tests/LoginPage.test.tsx"
+  - id: "TEST-104"
+    file_ref: "FILE-146"
+    function_name: "renders dashboard page with title"
+    covers:
+      scenarios:
+        - "SCN-024"
+      apis:
+        - "API-009"
+    expected_initial_state: red
+    command: "cd frontend && npm test -- --run src/tests/DashboardPage.test.tsx"
+  - id: "TEST-105"
+    file_ref: "FILE-146"
+    function_name: "renders all statistic cards"
+    covers:
+      scenarios:
+        - "SCN-024"
+      apis:
+        - "API-009"
+    expected_initial_state: red
+    command: "cd frontend && npm test -- --run src/tests/DashboardPage.test.tsx"
+  - id: "TEST-106"
+    file_ref: "FILE-147"
+    function_name: "renders asset list page with title"
+    covers:
+      scenarios:
+        - "SCN-005"
+      apis:
+        - "API-002"
+    expected_initial_state: red
+    command: "cd frontend && npm test -- --run src/tests/AssetListPage.test.tsx"
+  - id: "TEST-107"
+    file_ref: "FILE-147"
+    function_name: "displays asset data in table after loading"
+    covers:
+      scenarios:
+        - "SCN-005"
+      apis:
+        - "API-002"
+    expected_initial_state: red
+    command: "cd frontend && npm test -- --run src/tests/AssetListPage.test.tsx"
+  - id: "TEST-108"
+    file_ref: "FILE-148"
+    function_name: "renders create borrow request page with title"
+    covers:
+      scenarios:
+        - "SCN-009"
+      apis:
+        - "API-005"
+    expected_initial_state: red
+    command: "cd frontend && npm test -- --run src/tests/BorrowRequestCreatePage.test.tsx"
+  - id: "TEST-109"
+    file_ref: "FILE-148"
+    function_name: "shows validation error when submitting empty form"
+    covers:
+      scenarios:
+        - "SCN-009"
+      apis:
+        - "API-005"
+    expected_initial_state: red
+    command: "cd frontend && npm test -- --run src/tests/BorrowRequestCreatePage.test.tsx"
+traceability:
+  api_to_interface:
+    - api_ref: "API-001"
+      interface_refs:
+        - "IFACE-001"
+    - api_ref: "API-002"
+      interface_refs:
+        - "IFACE-002"
+    - api_ref: "API-003"
+      interface_refs:
+        - "IFACE-003"
+    - api_ref: "API-004"
+      interface_refs:
+        - "IFACE-004"
+    - api_ref: "API-005"
+      interface_refs:
+        - "IFACE-005"
+    - api_ref: "API-006"
+      interface_refs:
+        - "IFACE-006"
+    - api_ref: "API-007"
+      interface_refs:
+        - "IFACE-007"
+    - api_ref: "API-008"
+      interface_refs:
+        - "IFACE-008"
+    - api_ref: "API-009"
+      interface_refs:
+        - "IFACE-009"
+  scenario_to_test:
+    - scenario_ref: "SCN-001"
+      test_refs:
+        - "TEST-003"
+        - "TEST-101"
+        - "TEST-102"
+        - "TEST-103"
+    - scenario_ref: "SCN-002"
+      test_refs:
+        - "TEST-004"
+    - scenario_ref: "SCN-003"
+      test_refs:
+        - "TEST-005"
+    - scenario_ref: "SCN-004"
+      test_refs:
+        - "TEST-007"
+    - scenario_ref: "SCN-005"
+      test_refs:
+        - "TEST-006"
+        - "TEST-106"
+        - "TEST-107"
+    - scenario_ref: "SCN-007"
+      test_refs:
+        - "TEST-008"
+    - scenario_ref: "SCN-009"
+      test_refs:
+        - "TEST-009"
+        - "TEST-108"
+        - "TEST-109"
+    - scenario_ref: "SCN-010"
+      test_refs:
+        - "TEST-010"
+    - scenario_ref: "SCN-011"
+      test_refs:
+        - "TEST-011"
+    - scenario_ref: "SCN-012"
+      test_refs:
+        - "TEST-012"
+    - scenario_ref: "SCN-014"
+      test_refs:
+        - "TEST-013"
+    - scenario_ref: "SCN-015"
+      test_refs:
+        - "TEST-014"
+    - scenario_ref: "SCN-016"
+      test_refs:
+        - "TEST-015"
+    - scenario_ref: "SCN-023"
+      test_refs:
+        - "TEST-016"
+    - scenario_ref: "SCN-024"
+      test_refs:
+        - "TEST-104"
+        - "TEST-105"
